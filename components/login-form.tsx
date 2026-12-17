@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { friendlyAuthError } from "@/lib/auth/errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,7 +39,7 @@ export function LoginForm({
       router.push("/projects");
       router.refresh();
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Something went wrong. Try again.");
+      setError(friendlyAuthError(error instanceof Error ? error.message : undefined));
       setStage("idle");
     }
   };
