@@ -168,6 +168,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
                 onBreedMode={() => setBreeding(breeding ? null : { first: selectedId })}
                 onKeep={() => selectedId && rate(selectedId, "starred")}
                 onPass={() => selectedId && rate(selectedId, "killed")}
+                onTidy={Object.keys(layout.moved).length ? layout.reset : undefined}
               />
             </>
           )}

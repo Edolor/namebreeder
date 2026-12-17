@@ -10,8 +10,9 @@ export type LayoutInput = { id: string; parent_a: string | null; parent_b: strin
 export type Point = { x: number; y: number };
 
 /**
- * Places every name on the canvas from its lineage: starting names in a grid, and each bred
- * batch in a row centred under its two parents, moved down until it overlaps nothing.
+ * Places every name on the canvas from its lineage: starting names in a grid, then each bred
+ * round in its own row, centred under its two parents and below every earlier round, so the
+ * board reads top to bottom in the order things happened and rounds never collide.
  * Positions the person dragged by hand win.
  */
 export function layoutNames(names: LayoutInput[], moved: Record<string, Point> = {}): Record<string, Point> {
@@ -49,10 +50,9 @@ export function layoutNames(names: LayoutInput[], moved: Record<string, Point> =
     const a = positions[first.parent_a!];
     const b = positions[first.parent_b!];
     const rowWidth = batch.length * NODE_WIDTH + (batch.length - 1) * GAP_X;
-    let start = { x: (a.x + b.x) / 2 + NODE_WIDTH / 2 - rowWidth / 2, y: Math.max(a.y, b.y) + NODE_HEIGHT + GENERATION_GAP };
-    const rowAt = (origin: Point) => batch.map((_, i) => ({ x: origin.x + i * (NODE_WIDTH + GAP_X), y: origin.y }));
-    while (!rowAt(start).every(isFree)) start = { x: start.x, y: start.y + NODE_HEIGHT + GAP_Y };
-    rowAt(start).forEach((point, i) => place(batch[i].id, point));
+    const lowest = Math.max(...placed.map((point) => point.y), a.y, b.y);
+    const start = { x: (a.x + b.x) / 2 + NODE_WIDTH / 2 - rowWidth / 2, y: lowest + NODE_HEIGHT + GENERATION_GAP };
+    batch.forEach((name, i) => place(name.id, { x: start.x + i * (NODE_WIDTH + GAP_X), y: start.y }));
   }
   return positions;
 }

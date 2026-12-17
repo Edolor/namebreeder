@@ -40,6 +40,18 @@ describe("layoutNames", () => {
     all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(overlaps(a, b)).toBe(false)));
   });
 
+  it("gives every round its own row below all earlier rounds, in the order they were bred", () => {
+    const seeds = ["a", "b", "c", "d", "e", "f", "g", "h"].map((id) => node(id));
+    const first = ["x1", "x2"].map((id) => node(id, ["a", "b"], "2026-12-17T11:00:00"));
+    const second = ["y1", "y2"].map((id) => node(id, ["c", "d"], "2026-12-17T11:05:00"));
+    const third = ["z1", "z2", "z3", "z4"].map((id) => node(id, ["x1", "y2"], "2026-12-17T11:10:00"));
+    const p = layoutNames([...seeds, ...first, ...second, ...third]);
+    const bottomOf = (ids: string[]) => Math.max(...ids.map((id) => p[id].y)) + NODE_HEIGHT;
+    expect(p.y1.y).toBeGreaterThan(bottomOf(["x1", "x2"]));
+    expect(p.z1.y).toBeGreaterThan(bottomOf(["y1", "y2"]));
+    expect(new Set(["x1", "x2"].map((id) => p[id].y)).size).toBe(1);
+  });
+
   it("puts four or fewer starting names in two columns so they stay large", () => {
     const positions = layoutNames(["a", "b", "c", "d"].map((id) => node(id)));
     expect(new Set(Object.values(positions).map((p) => p.x)).size).toBe(2);

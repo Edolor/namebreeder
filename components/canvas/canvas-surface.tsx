@@ -150,7 +150,8 @@ export function CanvasSurface(props: Props) {
   }
 
   const groups = new Map<string, NameRow[]>();
-  for (const name of names) {
+  // Oldest first, so rounds are numbered in the order they were bred.
+  for (const name of [...names].sort((x, y) => x.created_at.localeCompare(y.created_at))) {
     if (!name.parent_a || !name.parent_b || !positions[name.parent_a] || !positions[name.parent_b]) continue;
     const key = familyKey(name);
     groups.set(key, [...(groups.get(key) ?? []), name]);

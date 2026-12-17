@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize, Minus, MousePointer2, Plus, ThumbsDown, ThumbsUp } from "lucide-react";
+import { LayoutGrid, Maximize, Minus, MousePointer2, Plus, ThumbsDown, ThumbsUp } from "lucide-react";
 import { MixIcon } from "./mix-icon";
 import type { CanvasControls } from "./canvas-surface";
 
@@ -13,11 +13,13 @@ type Props = {
   onBreedMode: () => void;
   onKeep: () => void;
   onPass: () => void;
+  /** Set when cards were moved by hand; puts them back in order. */
+  onTidy?: () => void;
 };
 
 const tool = "grid size-9 place-items-center rounded-lg transition-colors disabled:opacity-35";
 
-export function Toolbar({ controls, breeding, hint, canRate, onSelectMode, onBreedMode, onKeep, onPass }: Props) {
+export function Toolbar({ controls, breeding, hint, canRate, onSelectMode, onBreedMode, onKeep, onPass, onTidy }: Props) {
   return (
     <div onPointerDown={(e) => e.stopPropagation()} className="absolute bottom-5 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2">
       {hint && <p className="animate-hatch rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background shadow-float">{hint}</p>}
@@ -46,6 +48,11 @@ export function Toolbar({ controls, breeding, hint, canRate, onSelectMode, onBre
         <button onClick={controls.fit} title="Show everything" aria-label="Show everything" className={`${tool} hover:bg-secondary`}>
           <Maximize className="size-4" />
         </button>
+        {onTidy && (
+          <button onClick={onTidy} title="Tidy up: put moved cards back in order" aria-label="Tidy up" className={`${tool} hover:bg-secondary`}>
+            <LayoutGrid className="size-4" />
+          </button>
+        )}
       </div>
     </div>
   );
