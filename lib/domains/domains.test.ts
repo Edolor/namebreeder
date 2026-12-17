@@ -54,14 +54,21 @@ describe("checkDomain", () => {
 });
 
 describe("bestDomain", () => {
-  it("returns the first clean spelling that looks free, checking in order and stopping there", async () => {
+  it("returns the first clean spelling that looks free and every spelling checked on the way", async () => {
     const fetchFn = vi.fn(async (url: string) => new Response(null, { status: url.includes("ember.com") || url.includes("ember.app") ? 200 : 404 }));
-    expect(await bestDomain("Ember", fetchFn)).toBe("ember.dev");
+    expect(await bestDomain("Ember", fetchFn)).toEqual({
+      best: "ember.dev",
+      checked: [
+        { domain: "ember.com", state: "taken" },
+        { domain: "ember.app", state: "taken" },
+        { domain: "ember.dev", state: "free" },
+      ],
+    });
     expect(fetchFn).toHaveBeenCalledTimes(3);
   });
 
   it("returns null when nothing checked looks free", async () => {
     const fetchFn = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
-    expect(await bestDomain("Halt", fetchFn)).toBeNull();
+    expect((await bestDomain("Halt", fetchFn)).best).toBeNull();
   });
 });

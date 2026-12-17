@@ -10,7 +10,7 @@ import { SayWhy } from "../say-why";
 import { TastePanel } from "../taste-panel";
 import { DomainCheck } from "./domain-check";
 import { Guide } from "./guide";
-import type { DomainResult } from "@/lib/domains/domains";
+import type { BestDomain, DomainResult } from "@/lib/domains/domains";
 import type { Question } from "../use-feedback";
 
 type Props = {
@@ -34,6 +34,7 @@ type Props = {
   onRemoveRule: (id: string) => void;
   domains: { results: DomainResult[] | null; loading: boolean };
   onCheckDomains: () => void;
+  quickDomains?: BestDomain;
 };
 
 const action = "flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors";
@@ -50,7 +51,7 @@ export function Inspector(props: Props) {
   );
 }
 
-function NameDetails({ selected, parents, origin, domains, onCheckDomains, onClose, onRate, onCrown, onBreedWith, onLoadOrigin, onSayWhy }: Props & { selected: NameRow }) {
+function NameDetails({ selected, parents, origin, domains, quickDomains, onCheckDomains, onClose, onRate, onCrown, onBreedWith, onLoadOrigin, onSayWhy }: Props & { selected: NameRow }) {
   const kept = selected.status === "starred" || selected.status === "crowned";
   const killed = selected.status === "killed";
   return (
@@ -94,7 +95,7 @@ function NameDetails({ selected, parents, origin, domains, onCheckDomains, onClo
           <p className="mt-3 text-[13px] text-muted-foreground">Keep it to look up where the word really comes from.</p>
         </section>
       )}
-      <DomainCheck results={domains.results} loading={domains.loading} onCheck={onCheckDomains} />
+      <DomainCheck results={domains.results ?? quickDomains?.checked ?? null} recommended={quickDomains?.best ?? null} partial={!domains.results} loading={domains.loading} onCheck={onCheckDomains} />
       <section className="flex flex-col gap-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tell it why</h4>
         <SayWhy onSend={onSayWhy} placeholder="What works? What doesn&apos;t?" />

@@ -4,6 +4,7 @@ import { Crown, Globe, Star, ThumbsDown, ThumbsUp } from "lucide-react";
 import { MixIcon } from "./mix-icon";
 import { NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/canvas/layout";
 import type { NameRow } from "@/lib/types";
+import type { BestDomain } from "@/lib/domains/domains";
 
 const SLOT_LABELS: Record<NameRow["slot"], { label: string; explain: string }> = {
   seed: { label: "Starting name", explain: "One of the names this project started with." },
@@ -20,7 +21,7 @@ type Props = {
   dropTarget: boolean;
   dragging: boolean;
   fresh: boolean;
-  domain: string | null | undefined;
+  domain: BestDomain | undefined;
   showDomain: boolean;
   onPointerDown: (event: React.PointerEvent) => void;
   onRate: (status: NameRow["status"]) => void;
@@ -94,13 +95,18 @@ export function GhostNode({ at }: { at: Point }) {
   );
 }
 
-function DomainChip({ domain }: { domain: string | null | undefined }) {
-  if (domain === undefined) return <span className="text-[11px] text-muted-foreground/70">Checking domains…</span>;
-  if (domain === null) return <span className="text-[11px] text-muted-foreground/70">No free domain found</span>;
+function DomainChip({ domain }: { domain: BestDomain | undefined }) {
+  if (!domain) return <span className="text-[11px] text-muted-foreground/70">Checking domains…</span>;
+  const tried = domain.checked.map((result) => `${result.domain}: ${result.state === "free" ? "looks free" : result.state === "taken" ? "taken" : "couldn't tell"}`).join("\n");
+  const count = `${domain.checked.length} checked`;
+  if (!domain.best) return <span title={tried} className="text-[11px] text-muted-foreground/70">No free domain · {count}</span>;
   return (
-    <span title="Not registered at the registry. Click the name for more." className="flex min-w-0 items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-medium text-accent-foreground">
-      <Globe className="size-3 shrink-0" />
-      <span className="truncate">{domain}</span>
+    <span title={tried} className="flex min-w-0 items-center gap-1.5 text-[11px]">
+      <span className="flex min-w-0 items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 font-medium text-accent-foreground">
+        <Globe className="size-3 shrink-0" />
+        <span className="truncate">{domain.best}</span>
+      </span>
+      <span className="shrink-0 text-muted-foreground/70">best of {domain.checked.length}</span>
     </span>
   );
 }

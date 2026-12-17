@@ -8,7 +8,7 @@ export const maxDuration = 30;
 const MAX_NAMES = 12;
 const Body = z.object({ nameIds: z.array(z.uuid()).min(1).max(MAX_NAMES) });
 
-/** The best clean domain for each of a batch of names, for the chips on the cards. */
+/** The best clean domain for each of a batch of names, with the spellings checked, for the cards. */
 export async function POST(request: Request) {
   const user = await requireUser();
   if (!user.ok) return user.response;

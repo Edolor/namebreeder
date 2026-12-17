@@ -43,10 +43,15 @@ export async function checkDomain(domain: string, fetchFn: Fetch = fetch): Promi
   }
 }
 
-/** The first clean spelling that looks free, checked one at a time so a short name costs few lookups. */
-export async function bestDomain(name: string, fetchFn: Fetch = fetch): Promise<string | null> {
+export type BestDomain = { best: string | null; checked: DomainResult[] };
+
+/** The first clean spelling that looks free, plus every spelling checked on the way. One at a time, so a short name costs few lookups. */
+export async function bestDomain(name: string, fetchFn: Fetch = fetch): Promise<BestDomain> {
+  const checked: DomainResult[] = [];
   for (const domain of domainCandidates(name)) {
-    if ((await checkDomain(domain, fetchFn)) === "free") return domain;
+    const state = await checkDomain(domain, fetchFn);
+    checked.push({ domain, state });
+    if (state === "free") return { best: domain, checked };
   }
-  return null;
+  return { best: null, checked };
 }

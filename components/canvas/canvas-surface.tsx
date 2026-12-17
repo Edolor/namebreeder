@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { layoutNames, nearestFree, NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/canvas/layout";
 import type { NameRow } from "@/lib/types";
 import { LineageLines } from "./lineage-lines";
+import type { BestDomain } from "@/lib/domains/domains";
+import { frameAround, type Frame } from "@/lib/canvas/groups";
 import { GhostNode, NameNode } from "./name-node";
 import { useViewport } from "./use-viewport";
 
@@ -14,8 +16,8 @@ export type CanvasControls = { zoomIn: () => void; zoomOut: () => void; fit: () 
 
 type Props = {
   names: NameRow[];
-  /** Best free domain per name: a domain, null when none looked free, missing while checking. */
-  domains?: Record<string, string | null>;
+  /** Best free domain per name and the spellings checked to find it; missing while checking. */
+  domains?: Record<string, BestDomain>;
   moved: Record<string, Point>;
   selectedId: string | null;
   pendingPair: [string, string] | null;
@@ -146,13 +148,17 @@ export function CanvasSurface(props: Props) {
     }
   }
 
-  // Names bred together share both parents and the second they were saved.
   const groups = new Map<string, NameRow[]>();
   for (const name of names) {
     if (!name.parent_a || !name.parent_b || !positions[name.parent_a] || !positions[name.parent_b]) continue;
-    const key = `${name.parent_a}|${name.parent_b}|${name.created_at.slice(0, 19)}`;
+    const key = familyKey(name);
     groups.set(key, [...(groups.get(key) ?? []), name]);
   }
+  const nameOf = (id: string) => names.find((name) => name.id === id)?.name ?? "";
+  const frames = [
+    frameAround("Starting names", names.filter((name) => !name.parent_a).map((name) => positionOf(name.id))),
+    ...[...groups.values()].map((children, i) => frameAround(`Round ${i + 1} · ${nameOf(children[0].parent_a!)} × ${nameOf(children[0].parent_b!)}`, children.map((child) => positionOf(child.id)))),
+  ].filter((frame): frame is Frame => frame !== null);
   const families = [...groups].map(([key, children]) => {
     const parentIds = [children[0].parent_a!, children[0].parent_b!];
     return {
@@ -174,6 +180,11 @@ export function CanvasSurface(props: Props) {
       style={{ backgroundSize: `${22 * view.scale}px ${22 * view.scale}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
     >
       <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
+        {frames.map((frame) => (
+          <div key={frame.label} className="pointer-events-none absolute rounded-2xl bg-foreground/[0.035]" style={{ left: frame.x, top: frame.y, width: frame.width, height: frame.height }}>
+            <span className="absolute left-3.5 top-1.5 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">{frame.label}</span>
+          </div>
+        ))}
         <LineageLines families={families} cards={names.map((name) => positionOf(name.id))} />
         {names.map((name) => (
           <NameNode
@@ -184,7 +195,7 @@ export function CanvasSurface(props: Props) {
             dropTarget={drag?.target === name.id}
             dragging={drag?.id === name.id && drag.moved}
             fresh={freshIds.has(name.id)}
-            domain={props.domains ? (name.id in props.domains ? props.domains[name.id] : undefined) : null}
+            domain={props.domains?.[name.id]}
             showDomain={!!props.domains}
             onPointerDown={(event) => startNodeDrag(event, name.id)}
             onRate={(status) => props.onRate(name.id, status)}
@@ -196,4 +207,9 @@ export function CanvasSurface(props: Props) {
       {props.overlay({ zoomIn: () => zoomAt(1.2), zoomOut: () => zoomAt(1 / 1.2), fit: fitAll, scale: view.scale })}
     </div>
   );
+}
+
+// Names bred together share both parents and the second they were saved.
+function familyKey(name: NameRow): string {
+  return `${name.parent_a}|${name.parent_b}|${name.created_at.slice(0, 19)}`;
 }

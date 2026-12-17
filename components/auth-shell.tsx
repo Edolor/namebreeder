@@ -11,8 +11,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       </div>
       <div aria-hidden className="canvas-dots relative hidden overflow-hidden md:block" style={{ backgroundSize: "22px 22px" }}>
         <svg className="absolute inset-0 size-full" viewBox="0 0 600 700" preserveAspectRatio="xMidYMid meet">
-          <path d="M190 300 C190 380, 300 360, 300 440" stroke="hsl(246 96% 68%)" strokeWidth="2.5" fill="none" />
-          <path d="M410 300 C410 380, 300 360, 300 440" stroke="hsl(246 96% 68%)" strokeWidth="2.5" fill="none" />
+          <path d="M190 300 C190 380, 300 360, 300 440" stroke="hsl(240 5% 65%)" strokeWidth="2.5" fill="none" />
+          <path d="M410 300 C410 380, 300 360, 300 440" stroke="hsl(240 5% 65%)" strokeWidth="2.5" fill="none" />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-24">
           <div className="flex gap-10">
