@@ -4,7 +4,7 @@ import { Crown, MousePointerClick, ThumbsDown, ThumbsUp, X } from "lucide-react"
 import { MixIcon } from "./mix-icon";
 import type { NameRow, Rule } from "@/lib/types";
 import { CrownBanner } from "../crown-banner";
-import { FeedbackPanel } from "../feedback-panel";
+import { FeedbackPanel, RulesList } from "../feedback-panel";
 import { OriginView } from "../origin-view";
 import { SayWhy } from "../say-why";
 import { TastePanel } from "../taste-panel";
@@ -110,9 +110,9 @@ function Overview({ names, showGuide, winner, crownReason, question, rules, onAn
     <div className="flex flex-col gap-6 p-5">
       {showGuide && <Guide />}
       {winner && <CrownBanner name={winner} reason={crownReason ?? winner.story} />}
-      <FeedbackPanel question={question} rules={[]} onAnswer={onAnswer} onSkip={onSkip} onRemoveRule={onRemoveRule} />
+      <FeedbackPanel question={question} onAnswer={onAnswer} onSkip={onSkip} />
       <TastePanel names={names} />
-      <FeedbackPanel question={null} rules={rules} onAnswer={onAnswer} onSkip={onSkip} onRemoveRule={onRemoveRule} />
+      <RulesList rules={rules} onRemoveRule={onRemoveRule} />
       <p className="flex items-center gap-2 rounded-xl bg-secondary p-3 text-[13px] text-muted-foreground">
         <MousePointerClick className="size-4 shrink-0" /> Click any name to see why it fits and where it comes from.
       </p>
