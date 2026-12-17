@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 216 13% 92%;
+    --foreground: 240 4% 5%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 4% 5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 4% 5%;
+    --primary: 7 100% 60%;
+    --primary-foreground: 240 4% 5%;
+    --secondary: 0 0% 100%;
+    --secondary-foreground: 240 4% 5%;
+    --muted: 216 13% 88%;
+    --muted-foreground: 218 6% 36%;
+    --accent: 7 100% 60%;
+    --accent-foreground: 240 4% 5%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 4% 5%;
+    --input: 240 4% 5%;
+    --ring: 240 4% 5%;
+    --radius: 0.25rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .name-type {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
