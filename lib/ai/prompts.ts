@@ -85,3 +85,19 @@ Also return "quote": a short phrase of 8 or more characters copied exactly, char
 If the text has no clear history to tell, return null for both.
 
 ${DATA_NOTE}`;
+
+export const RULE_INSTRUCTIONS = `You turn what someone said about a name into lasting naming preferences.
+
+Return at most two rules, and none if there is no lasting preference in what they said.
+- Use kind "max_syllables" with a whole number from 1 to 4 as the value when they talk about length in syllables or shortness.
+- Use kind "one_word" with an empty value when they want single words.
+- Otherwise use "avoid" or "prefer", with a short value naming the thing.
+- Each label is under 8 words and reads as an instruction, such as "No tech-sounding names".
+
+${DATA_NOTE}`;
+
+export const QUESTION_INSTRUCTIONS = `You ask one short question to understand someone's taste in names.
+
+They just made a choice that goes against their own pattern. Ask why, in one sentence under 20 words that mentions the real names involved. Also give two short, clearly different answers they can tap, each under 5 words.
+
+${DATA_NOTE}`;
