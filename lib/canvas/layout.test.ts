@@ -45,6 +45,14 @@ describe("layoutNames", () => {
     expect(new Set(Object.values(positions).map((p) => p.x)).size).toBe(2);
   });
 
+  it("leaves other names where they were when one is moved by hand", () => {
+    const names = ["a", "b", "c", "d", "e"].map((id) => node(id));
+    const before = layoutNames(names);
+    const after = layoutNames(names, { a: before.c });
+    expect(after.b).toEqual(before.b);
+    expect(after.c).toEqual(before.c);
+  });
+
   it("treats a name whose parents are gone as a starting name", () => {
     const positions = layoutNames([node("orphan", ["missing1", "missing2"])]);
     expect(positions.orphan).toEqual({ x: 0, y: 0 });

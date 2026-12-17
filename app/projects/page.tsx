@@ -23,10 +23,10 @@ export default async function ProjectsPage() {
   return (
     <main className="flex min-h-svh flex-col">
       <TopBar projects={list} />
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-6 py-12">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-14 px-6 py-14">
       <ProjectForm />
       <section>
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your projects</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your naming sessions</h2>
         {list.length === 0 ? (
           <p className="mt-3 rounded-2xl bg-card p-6 text-muted-foreground shadow-card">Nothing yet. Describe what you are naming above and eight names will be waiting on your canvas.</p>
         ) : (

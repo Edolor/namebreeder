@@ -127,10 +127,12 @@ export function CanvasSurface(props: Props) {
     }
   }
 
-  function onPointerUp() {
+  function onPointerUp(event: React.PointerEvent) {
     if (drag) {
+      // Read the target where the pointer was let go: the last move event may not have landed there.
+      const target = drag.moved ? nodeAt(toCanvas(event.clientX, event.clientY), drag.id) : null;
       if (!drag.moved) props.onSelect(drag.id);
-      else if (drag.target) props.onBreed(drag.id, drag.target);
+      else if (target) props.onBreed(drag.id, target);
       else props.onMove(drag.id, drag.current);
       setDrag(null);
     } else if (pan.current) {

@@ -24,14 +24,14 @@ export function Toolbar({ controls, breeding, hint, canRate, onSelectMode, onBre
         <button onClick={onSelectMode} title="Select (V)" aria-label="Select" className={`${tool} ${breeding ? "hover:bg-secondary" : "bg-accent text-accent-foreground"}`}>
           <MousePointer2 className="size-[18px]" />
         </button>
-        <button onClick={onBreedMode} title="Breed two names (B)" aria-label="Breed two names" className={`${tool} ${breeding ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}>
+        <button onClick={onBreedMode} title="Mix two names (B)" aria-label="Mix two names" className={`${tool} ${breeding ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}>
           <GitMerge className="size-[18px]" />
         </button>
         <span className="mx-1 h-6 w-px bg-border" />
-        <button onClick={onKeep} disabled={!canRate} title="Keep (K)" aria-label="Keep selected name" className={`${tool} hover:bg-secondary`}>
+        <button onClick={onKeep} disabled={!canRate} title="Keep it (K)" aria-label="Keep selected name" className={`${tool} hover:bg-secondary`}>
           <ThumbsUp className="size-[18px]" />
         </button>
-        <button onClick={onPass} disabled={!canRate} title="Pass (X)" aria-label="Pass on selected name" className={`${tool} hover:bg-secondary`}>
+        <button onClick={onPass} disabled={!canRate} title="Not for me (X)" aria-label="Pass on selected name" className={`${tool} hover:bg-secondary`}>
           <ThumbsDown className="size-[18px]" />
         </button>
         <span className="mx-1 h-6 w-px bg-border" />

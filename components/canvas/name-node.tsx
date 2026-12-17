@@ -49,7 +49,7 @@ export function NameNode({ name, at, selected, dropTarget, dragging, fresh, onPo
         <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
           <span>{dropTarget ? "Drop to breed" : SLOT_LABELS[name.slot]}</span>
           {name.status === "crowned" ? (
-            <Crown className="size-4 text-primary" aria-label="Winner" />
+            <Crown className="size-4 text-primary" aria-label="Final name" />
           ) : kept ? (
             <Star className="size-4 fill-primary text-primary" aria-label="Kept" />
           ) : null}
@@ -57,13 +57,13 @@ export function NameNode({ name, at, selected, dropTarget, dragging, fresh, onPo
         <p className={`name-type mt-1 truncate pb-1 text-[26px] ${killed ? "line-through" : ""}`}>{name.name}</p>
         <p className="line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">{name.story}</p>
         <div className="mt-auto flex items-center gap-0.5 opacity-70 transition-opacity group-hover:opacity-100" onPointerDown={(e) => e.stopPropagation()}>
-          <button className={`${iconButton} ${kept ? "text-primary" : ""}`} onClick={() => onRate(kept ? "new" : "starred")} title="Keep (K)" aria-label={`Keep ${name.name}`}>
+          <button className={`${iconButton} ${kept ? "text-primary" : ""}`} onClick={() => onRate(kept ? "new" : "starred")} title="Keep it (K)" aria-label={`Keep ${name.name}`}>
             <ThumbsUp className="size-4" />
           </button>
-          <button className={`${iconButton} ${killed ? "text-destructive" : ""}`} onClick={() => onRate(killed ? "new" : "killed")} title="Pass (X)" aria-label={`Pass on ${name.name}`}>
+          <button className={`${iconButton} ${killed ? "text-destructive" : ""}`} onClick={() => onRate(killed ? "new" : "killed")} title="Not for me (X)" aria-label={`Pass on ${name.name}`}>
             <ThumbsDown className="size-4" />
           </button>
-          <button className={`${iconButton} ml-auto`} onClick={onBreedWith} title="Breed with another name (B)" aria-label={`Breed ${name.name} with another name`}>
+          <button className={`${iconButton} ml-auto`} onClick={onBreedWith} title="Mix with another name (B)" aria-label={`Breed ${name.name} with another name`}>
             <GitMerge className="size-4" />
           </button>
         </div>

@@ -7,10 +7,12 @@ import { FeedbackPanel } from "../feedback-panel";
 import { OriginView } from "../origin-view";
 import { SayWhy } from "../say-why";
 import { TastePanel } from "../taste-panel";
+import { Guide } from "./guide";
 import type { Question } from "../use-feedback";
 
 type Props = {
   names: NameRow[];
+  showGuide: boolean;
   selected: NameRow | null;
   parents: string | null;
   origin: { loading: boolean; message: string | null };
@@ -59,19 +61,22 @@ function NameDetails({ selected, parents, origin, onClose, onRate, onCrown, onBr
       </div>
       <div className="flex gap-2">
         <button onClick={() => onRate(kept ? "new" : "starred")} className={`${action} ${kept ? "bg-primary text-primary-foreground" : "bg-secondary hover:bg-accent"}`}>
-          <ThumbsUp className="size-4" /> {kept ? "Kept" : "Keep"}
+          <ThumbsUp className="size-4" /> {kept ? "Kept" : "Keep it"}
         </button>
         <button onClick={() => onRate(killed ? "new" : "killed")} className={`${action} ${killed ? "bg-foreground text-background" : "bg-secondary hover:bg-accent"}`}>
-          <ThumbsDown className="size-4" /> {killed ? "Passed" : "Pass"}
+          <ThumbsDown className="size-4" /> {killed ? "Passed" : "Not for me"}
         </button>
       </div>
+      <p className="-mt-3 text-xs text-muted-foreground">
+        Keeping teaches it what you like and looks up the word&apos;s history. Mixing two names hatches four new ones.
+      </p>
       <div className="flex gap-2">
         <button onClick={onBreedWith} className={`${action} bg-secondary hover:bg-accent`}>
-          <GitMerge className="size-4" /> Breed with…
+          <GitMerge className="size-4" /> Mix with another
         </button>
         {kept && (
           <button onClick={onCrown} disabled={selected.status === "crowned"} className={`${action} bg-secondary hover:bg-accent disabled:opacity-60`}>
-            <Crown className="size-4" /> {selected.status === "crowned" ? "Winner" : "Crown"}
+            <Crown className="size-4" /> {selected.status === "crowned" ? "Your final name" : "Choose as final name"}
           </button>
         )}
       </div>
@@ -93,9 +98,10 @@ function NameDetails({ selected, parents, origin, onClose, onRate, onCrown, onBr
   );
 }
 
-function Overview({ names, winner, crownReason, question, rules, onAnswer, onSkip, onRemoveRule }: Props) {
+function Overview({ names, showGuide, winner, crownReason, question, rules, onAnswer, onSkip, onRemoveRule }: Props) {
   return (
     <div className="flex flex-col gap-6 p-5">
+      {showGuide && <Guide />}
       {winner && <CrownBanner name={winner} reason={crownReason ?? winner.story} />}
       <FeedbackPanel question={question} rules={[]} onAnswer={onAnswer} onSkip={onSkip} onRemoveRule={onRemoveRule} />
       <TastePanel names={names} />

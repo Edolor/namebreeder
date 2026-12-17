@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, GitMerge, ThumbsUp } from "lucide-react";
 import Link from "next/link";
+import { HeroBackdrop } from "@/components/hero-backdrop";
 import { LandingBoard } from "@/components/landing-board";
 import { Logo } from "@/components/logo";
 
@@ -12,7 +13,7 @@ const STEPS = [
 export default function Home() {
   return (
     <main className="min-h-svh bg-background">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
         <nav className="flex items-center gap-2 text-sm font-medium">
           <Link href="/auth/login" className="rounded-lg px-3 py-2 hover:bg-secondary">
@@ -24,7 +25,9 @@ export default function Home() {
         </nav>
       </header>
 
-      <section className="mx-auto max-w-6xl px-6 pb-10 pt-12 text-center md:pt-20">
+      <section className="relative">
+      <HeroBackdrop />
+      <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-14 text-center md:pb-24 md:pt-24">
         <p className="mx-auto w-fit rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">A naming tool for new projects</p>
         <h1 className="name-type mx-auto mt-5 max-w-3xl text-[clamp(2.6rem,6vw,4.75rem)]">Breed names like ideas, not lists.</h1>
         <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">
@@ -33,9 +36,11 @@ export default function Home() {
         <Link href="/auth/sign-up" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-medium text-primary-foreground shadow-card hover:bg-primary/90">
           Start naming <ArrowRight className="size-4" />
         </Link>
+      </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 md:px-6">
+        <p className="mb-4 text-center text-sm font-medium text-muted-foreground">Try it here. No account needed.</p>
         <LandingBoard />
       </section>
 

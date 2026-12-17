@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import type { NameRow, Rule } from "@/lib/types";
 import { ActivityPanel } from "./canvas/activity-panel";
 import { CanvasSurface } from "./canvas/canvas-surface";
-import { Guide } from "./canvas/guide";
 import { Inspector } from "./canvas/inspector";
 import { Toolbar } from "./canvas/toolbar";
 import { useActivity } from "./canvas/use-activity";
@@ -22,7 +21,6 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [breeding, setBreeding] = useState<{ first: string | null } | null>(null);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
-  const [guideOpen, setGuideOpen] = useState(!names.some((name) => name.parent_a));
 
   const byId = new Map(names.map((name) => [name.id, name]));
   const selected = selectedId ? (byId.get(selectedId) ?? null) : null;
@@ -30,7 +28,6 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
 
   async function breed(a: string, b: string) {
     setBreeding(null);
-    setGuideOpen(false);
     const rules = feedback.rules.length;
     const finish = activity.start(`Breeding ${nameOf(a)} × ${nameOf(b)}`, [
       `Reading what ${nameOf(a)} and ${nameOf(b)} mean and how they sound`,
@@ -75,7 +72,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
   }
 
   async function crownName(id: string) {
-    const finish = activity.start(`Crowning ${nameOf(id)}`, ["Looking back at everything you kept and passed", `Writing why ${nameOf(id)} wins`]);
+    const finish = activity.start(`Choosing ${nameOf(id)} as your final name`, ["Looking back at everything you kept and passed", `Writing why ${nameOf(id)} wins`]);
     const reason = await crown(id);
     finish({ ok: !!reason, results: [reason ?? "Could not crown it. Try again."] });
     if (reason) setSelectedId(null);
@@ -107,8 +104,8 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
     ? null
     : breeding
       ? breeding.first
-        ? `Now pick a name to cross with ${nameOf(breeding.first)}`
-        : "Pick the first name to breed"
+        ? `Now click a name to mix with ${nameOf(breeding.first)}`
+        : "Click the first name to mix"
       : null;
 
   return (
@@ -128,7 +125,6 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
           overlay={(controls) => (
             <>
               <ActivityPanel items={activity.items} />
-              {guideOpen && <Guide onClose={() => setGuideOpen(false)} />}
               <Toolbar
                 controls={controls}
                 breeding={!!breeding}
@@ -146,6 +142,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
       <div className={`${selected ? "fixed inset-x-0 bottom-0 z-50 max-h-[65vh] rounded-t-2xl shadow-float" : "hidden"} md:static md:block md:max-h-none md:rounded-none md:shadow-none`}>
         <Inspector
           names={names}
+          showGuide={!names.some((name) => name.parent_a)}
           selected={selected}
           parents={selected?.parent_a && selected.parent_b ? `${nameOf(selected.parent_a)} × ${nameOf(selected.parent_b)}` : null}
           origin={(selected && originState[selected.id]) || { loading: false, message: null }}

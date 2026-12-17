@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronDown, Loader2, Sparkles, X } from "lucide-react";
+import { Check, ChevronDown, Loader2, X } from "lucide-react";
+import { Mark } from "../logo";
 import { useState } from "react";
 import type { Activity } from "./use-activity";
 
@@ -13,7 +14,7 @@ export function ActivityPanel({ items }: { items: Activity[] }) {
   return (
     <div onPointerDown={(e) => e.stopPropagation()} className="absolute left-4 top-4 z-40 w-[320px] max-w-[calc(100%-2rem)] rounded-2xl bg-card/95 shadow-float backdrop-blur">
       <button onClick={() => setPinned(!open)} aria-expanded={open} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-semibold">
-        {latest.state === "working" ? <Loader2 className="size-4 animate-spin text-primary" /> : <Sparkles className="size-4 text-primary" />}
+        {latest.state === "working" ? <Loader2 className="size-4 animate-spin text-primary" /> : <Mark className="size-4" />}
         <span className="flex-1 truncate text-left">{open ? latest.title : (latest.results[0] ?? latest.title)}</span>
         <ChevronDown className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>

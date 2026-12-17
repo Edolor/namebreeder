@@ -15,7 +15,7 @@ export function CrownBanner({ name, reason }: { name: NameRow; reason: string })
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-primary p-5 text-primary-foreground animate-hatch">
-      <p className="text-xs font-semibold uppercase tracking-wide opacity-80">The winner</p>
+      <p className="text-xs font-semibold uppercase tracking-wide opacity-80">Your final name</p>
       <h2 className="name-type break-words text-4xl">{name.name}</h2>
       <p className="text-sm">{reason}</p>
       {name.origin?.found && (

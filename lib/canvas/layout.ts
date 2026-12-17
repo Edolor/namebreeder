@@ -25,9 +25,10 @@ export function layoutNames(names: LayoutInput[], moved: Record<string, Point> =
 
   const isFree = (point: Point) =>
     placed.every((other) => Math.abs(other.x - point.x) >= NODE_WIDTH + GAP_X / 2 || Math.abs(other.y - point.y) >= NODE_HEIGHT + GAP_Y / 2);
+  // A name moved by hand keeps its spot without pushing the others out of theirs.
   const place = (id: string, point: Point) => {
     positions[id] = moved[id] ?? point;
-    placed.push(positions[id]);
+    if (!moved[id]) placed.push(point);
   };
 
   for (const batch of batchesOf(ordered)) {
