@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,6 +7,12 @@ import { ProjectForm } from "@/components/project-form";
 import { TopBar } from "@/components/top-bar";
 import { createClient } from "@/lib/supabase/server";
 import type { Status } from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: "Your projects",
+  // Private or unfinished; nothing here for a search result.
+  robots: { index: false, follow: false },
+};
 
 type ProjectSummary = { id: string; title: string; names: { status: Status }[] };
 

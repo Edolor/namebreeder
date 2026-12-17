@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Board } from "@/components/board";
 import { TopBar } from "@/components/top-bar";
 import { createClient } from "@/lib/supabase/server";
 import type { NameRow, Rule } from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: "Your canvas",
+  // Private or unfinished; nothing here for a search result.
+  robots: { index: false, follow: false },
+};
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
