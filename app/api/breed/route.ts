@@ -50,5 +50,5 @@ export async function POST(request: Request) {
     .select("*")
     .returns<NameRow[]>();
   if (error || !saved) return errorResponse("The new names could not be saved. Try again.", 500);
-  return NextResponse.json({ names: saved });
+  return NextResponse.json({ names: saved, rejected: result.rejected, rounds: result.rounds });
 }

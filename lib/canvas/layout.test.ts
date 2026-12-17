@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { layoutNames, NODE_HEIGHT, NODE_WIDTH, type LayoutInput } from "./layout";
+
+let clock = 0;
+const node = (id: string, parents: [string, string] | null = null, at?: string): LayoutInput => ({
+  id,
+  parent_a: parents?.[0] ?? null,
+  parent_b: parents?.[1] ?? null,
+  created_at: at ?? `2026-12-17T10:00:${String(clock++).padStart(2, "0")}`,
+});
+
+const overlaps = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.abs(a.x - b.x) < NODE_WIDTH && Math.abs(a.y - b.y) < NODE_HEIGHT;
+
+describe("layoutNames", () => {
+  it("places starting names in a grid without overlap", () => {
+    const seeds = Array.from({ length: 8 }, (_, i) => node(`s${i}`));
+    const positions = layoutNames(seeds);
+    const all = Object.values(positions);
+    expect(all).toHaveLength(8);
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(overlaps(a, b)).toBe(false)));
+  });
+
+  it("puts a bred batch below its parents, centred between them", () => {
+    const a = node("a");
+    const b = node("b");
+    const kids = ["k1", "k2", "k3", "k4"].map((id) => node(id, ["a", "b"], "2026-12-17T11:00:00"));
+    const positions = layoutNames([a, b, ...kids]);
+    const parentsMid = (positions.a.x + positions.b.x) / 2;
+    const kidsMid = (positions.k1.x + positions.k4.x) / 2;
+    expect(kidsMid).toBeCloseTo(parentsMid);
+    expect(positions.k1.y).toBeGreaterThan(positions.a.y + NODE_HEIGHT);
+  });
+
+  it("never lets a later batch land on an earlier one", () => {
+    const seeds = ["a", "b", "c", "d"].map((id) => node(id));
+    const first = ["x1", "x2", "x3", "x4"].map((id) => node(id, ["a", "b"], "2026-12-17T11:00:00"));
+    const second = ["y1", "y2", "y3", "y4"].map((id) => node(id, ["a", "b"], "2026-12-17T11:05:00"));
+    const all = Object.values(layoutNames([...seeds, ...first, ...second]));
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(overlaps(a, b)).toBe(false)));
+  });
+
+  it("treats a name whose parents are gone as a starting name", () => {
+    const positions = layoutNames([node("orphan", ["missing1", "missing2"])]);
+    expect(positions.orphan).toEqual({ x: 0, y: 0 });
+  });
+
+  it("honours positions the person dragged a name to", () => {
+    const positions = layoutNames([node("a"), node("b")], { a: { x: 900, y: 40 } });
+    expect(positions.a).toEqual({ x: 900, y: 40 });
+  });
+});

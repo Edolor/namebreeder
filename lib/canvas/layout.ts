@@ -1,0 +1,70 @@
+export const NODE_WIDTH = 232;
+export const NODE_HEIGHT = 136;
+const GAP_X = 32;
+const GAP_Y = 40;
+const GENERATION_GAP = 120;
+const SEED_COLUMNS = 4;
+
+export type LayoutInput = { id: string; parent_a: string | null; parent_b: string | null; created_at: string };
+export type Point = { x: number; y: number };
+
+/**
+ * Places every name on the canvas from its lineage: starting names in a grid, and each bred
+ * batch in a row centred under its two parents, shifted right until it overlaps nothing.
+ * Positions the person dragged by hand win.
+ */
+export function layoutNames(names: LayoutInput[], moved: Record<string, Point> = {}): Record<string, Point> {
+  const ordered = [...names].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const ids = new Set(ordered.map((name) => name.id));
+  const positions: Record<string, Point> = {};
+  const placed: Point[] = [];
+  let seedCount = 0;
+
+  const isFree = (point: Point) =>
+    placed.every((other) => Math.abs(other.x - point.x) >= NODE_WIDTH + GAP_X / 2 || Math.abs(other.y - point.y) >= NODE_HEIGHT + GAP_Y / 2);
+  const place = (id: string, point: Point) => {
+    positions[id] = moved[id] ?? point;
+    placed.push(positions[id]);
+  };
+
+  for (const batch of batchesOf(ordered)) {
+    const [first] = batch;
+    const hasParents = first.parent_a && first.parent_b && ids.has(first.parent_a) && ids.has(first.parent_b);
+    if (!hasParents) {
+      for (const name of batch) {
+        let point: Point;
+        do {
+          point = { x: (seedCount % SEED_COLUMNS) * (NODE_WIDTH + GAP_X), y: Math.floor(seedCount / SEED_COLUMNS) * (NODE_HEIGHT + GAP_Y) };
+          seedCount += 1;
+        } while (!isFree(point));
+        place(name.id, point);
+      }
+      continue;
+    }
+    const a = positions[first.parent_a!];
+    const b = positions[first.parent_b!];
+    const rowWidth = batch.length * NODE_WIDTH + (batch.length - 1) * GAP_X;
+    let start = { x: (a.x + b.x) / 2 + NODE_WIDTH / 2 - rowWidth / 2, y: Math.max(a.y, b.y) + NODE_HEIGHT + GENERATION_GAP };
+    const rowAt = (origin: Point) => batch.map((_, i) => ({ x: origin.x + i * (NODE_WIDTH + GAP_X), y: origin.y }));
+    while (!rowAt(start).every(isFree)) start = { x: start.x + rowWidth + GAP_X, y: start.y };
+    rowAt(start).forEach((point, i) => place(batch[i].id, point));
+  }
+  return positions;
+}
+
+function batchesOf(names: LayoutInput[]): LayoutInput[][] {
+  const batches: LayoutInput[][] = [];
+  for (const name of names) {
+    const key = batchKey(name);
+    const last = batches.at(-1);
+    if (last && key !== null && batchKey(last[0]) === key) last.push(name);
+    else batches.push([name]);
+  }
+  return batches;
+}
+
+// Names bred together share parents and were saved within the same second.
+function batchKey(name: LayoutInput): string | null {
+  if (!name.parent_a || !name.parent_b) return null;
+  return `${name.parent_a}|${name.parent_b}|${name.created_at.slice(0, 19)}`;
+}

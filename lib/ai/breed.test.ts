@@ -18,7 +18,7 @@ describe("breed", () => {
     const generateFn = vi.fn().mockResolvedValue(answer([child("Ashore"), child("Glint"), child("Lantern"), child("Kindle")]));
     const result = await breed(input, generateFn);
     expect(generateFn).toHaveBeenCalledTimes(1);
-    expect(result).toEqual({ ok: true, names: [child("Ashore"), child("Glint"), child("Lantern"), child("Kindle")] });
+    expect(result).toEqual({ ok: true, names: [child("Ashore"), child("Glint"), child("Lantern"), child("Kindle")], rejected: [], rounds: 1 });
   });
 
   it("asks again with the rejected names when too few survive", async () => {
@@ -32,6 +32,7 @@ describe("breed", () => {
     expect(secondInput).toContain("Harbour");
     expect(secondInput).toContain("Cinder");
     expect(result.ok && result.names.map((n) => n.name)).toEqual(["Ashore", "Glint", "Lantern", "Kindle"]);
+    expect(result.ok && result.rejected.map((r) => r.name)).toEqual(["Harbour", "Ember", "Cinder"]);
   });
 
   it("gives up after two rounds with nothing usable", async () => {
