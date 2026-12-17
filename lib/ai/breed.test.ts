@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Candidate, Slot } from "@/lib/types";
 import type { AiResult } from "./client";
-import { breed, type BreedInput } from "./breed";
+import { breed, seedNames, type BreedInput } from "./breed";
 
 const parent = (name: string): Candidate => ({ name, story: "", slot: "seed", traits: ["feel:warm", "form:real"] });
 const child = (name: string, slot: Slot = "meaning"): Candidate => ({ name, story: "A story.", slot, traits: ["feel:calm", "form:real"] });
@@ -44,5 +44,17 @@ describe("breed", () => {
   it("turns an AI failure into a friendly message", async () => {
     const generateFn = vi.fn().mockResolvedValue({ ok: false, reason: "error" });
     await expect(breed(input, generateFn)).resolves.toEqual({ ok: false, message: "The names did not arrive. Try again." });
+  });
+});
+
+describe("seedNames", () => {
+  it("returns checked names marked as seeds", async () => {
+    const generateFn = vi.fn().mockResolvedValue(answer([child("Ashore", "meaning"), child("ashore"), child("Glint")]));
+    const result = await seedNames("a cafe", generateFn);
+    expect(result.ok && result.names.map((n) => [n.name, n.slot])).toEqual([["Ashore", "seed"], ["Glint", "seed"]]);
+  });
+  it("reports a failed call without throwing", async () => {
+    const generateFn = vi.fn().mockResolvedValue({ ok: false, reason: "error" });
+    expect((await seedNames("a cafe", generateFn)).ok).toBe(false);
   });
 });

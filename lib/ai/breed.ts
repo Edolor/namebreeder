@@ -1,7 +1,7 @@
 import type { Candidate } from "@/lib/types";
 import { validateOffspring } from "@/lib/names/validate";
 import { generate } from "./client";
-import { BREED_INSTRUCTIONS, buildBreedInput, type BreedPromptInput } from "./prompts";
+import { BREED_INSTRUCTIONS, SEED_INSTRUCTIONS, buildBreedInput, type BreedPromptInput } from "./prompts";
 import { OffspringSchema } from "./schemas";
 
 export type BreedInput = BreedPromptInput & { existing: string[] };
@@ -33,4 +33,18 @@ export async function breed(
   }
   if (accepted.length === 0) return { ok: false, message: "Those two would not mix. Try another pair." };
   return { ok: true, names: accepted.slice(0, NAMES_PER_BREED) };
+}
+
+const SEED_COUNT = 8;
+
+/** Eight checked starter names for a new project. */
+export async function seedNames(
+  brief: string,
+  generateFn = generate,
+): Promise<{ ok: true; names: Candidate[] } | { ok: false; message: string }> {
+  const result = await generateFn({ schema: OffspringSchema, name: "seeds", instructions: SEED_INSTRUCTIONS, input: `Brief: ${brief}` });
+  if (!result.ok) return { ok: false, message: "The first names did not arrive. Try again." };
+  const { accepted } = validateOffspring(result.data.offspring, { existing: [], rules: [] });
+  if (accepted.length === 0) return { ok: false, message: "No usable names came back. Try rewording the brief." };
+  return { ok: true, names: accepted.slice(0, SEED_COUNT).map((name) => ({ ...name, slot: "seed" })) };
 }
