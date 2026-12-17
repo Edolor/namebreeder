@@ -40,6 +40,11 @@ describe("layoutNames", () => {
     all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(overlaps(a, b)).toBe(false)));
   });
 
+  it("puts four or fewer starting names in two columns so they stay large", () => {
+    const positions = layoutNames(["a", "b", "c", "d"].map((id) => node(id)));
+    expect(new Set(Object.values(positions).map((p) => p.x)).size).toBe(2);
+  });
+
   it("treats a name whose parents are gone as a starting name", () => {
     const positions = layoutNames([node("orphan", ["missing1", "missing2"])]);
     expect(positions.orphan).toEqual({ x: 0, y: 0 });

@@ -1,0 +1,190 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { layoutNames, NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/canvas/layout";
+import type { NameRow } from "@/lib/types";
+import { LineageLines } from "./lineage-lines";
+import { GhostNode, NameNode } from "./name-node";
+import { useViewport } from "./use-viewport";
+
+const DRAG_THRESHOLD = 5;
+const HATCH_COUNT = 4;
+
+export type CanvasControls = { zoomIn: () => void; zoomOut: () => void; fit: () => void; scale: number };
+
+type Props = {
+  names: NameRow[];
+  moved: Record<string, Point>;
+  selectedId: string | null;
+  pendingPair: [string, string] | null;
+  freshIds: Set<string>;
+  onSelect: (id: string | null) => void;
+  onMove: (id: string, point: Point) => void;
+  onBreed: (a: string, b: string) => void;
+  onRate: (id: string, status: NameRow["status"]) => void;
+  onBreedWith: (id: string) => void;
+  overlay: (controls: CanvasControls) => React.ReactNode;
+  /** On a page that scrolls, the wheel must keep scrolling the page; the canvas then pans by dragging. */
+  wheelPans?: boolean;
+};
+
+type Drag = { id: string; grab: Point; current: Point; moved: boolean; target: string | null };
+
+export function CanvasSurface(props: Props) {
+  const { names, moved, selectedId, pendingPair, freshIds, wheelPans = true } = props;
+  const { view, setView, frame, zoomAt, fitTo, toCanvas, isMoved } = useViewport();
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const pan = useRef<{ client: Point; view: typeof view; moved: boolean } | null>(null);
+
+  const positions = useMemo(() => {
+    const ghosts = pendingPair
+      ? Array.from({ length: HATCH_COUNT }, (_, i) => ({ id: `ghost-${i}`, parent_a: pendingPair[0], parent_b: pendingPair[1], created_at: "9999" }))
+      : [];
+    return layoutNames([...names, ...ghosts], moved);
+  }, [names, moved, pendingPair]);
+
+  const positionOf = (id: string) => (drag?.id === id && drag.moved ? drag.current : positions[id]);
+  const fitAll = () => fitTo(names.map((name) => positions[name.id]));
+
+  // Keep everything framed while the canvas settles into its size, until the person pans or zooms.
+  const latestPoints = useRef<Point[]>([]);
+  useEffect(() => {
+    latestPoints.current = names.map((name) => positions[name.id]);
+  }, [names, positions]);
+  useEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      if (!isMoved()) fitTo(latestPoints.current);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [fitTo, frame, isMoved]);
+
+  // Bring each new batch into view with its parents.
+  const focused = useRef("");
+  useEffect(() => {
+    const key = [...freshIds].join();
+    if (!key || focused.current === key) return;
+    focused.current = key;
+    const focus = names.filter((name) => freshIds.has(name.id));
+    const parents = focus.flatMap((name) => [name.parent_a, name.parent_b]).filter((id): id is string => !!id);
+    const points = [...focus.map((name) => name.id), ...parents].map((id) => positions[id]).filter(Boolean);
+    requestAnimationFrame(() => fitTo(points, 1));
+  }, [fitTo, freshIds, names, positions]);
+
+  // Registered by hand because React's wheel listener is passive and cannot stop the page zooming.
+  useEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const onWheel = (event: WheelEvent) => {
+      const zooming = event.ctrlKey || event.metaKey;
+      if (!zooming && !wheelPans) return;
+      event.preventDefault();
+      const rect = element.getBoundingClientRect();
+      if (event.ctrlKey || event.metaKey) {
+        zoomAt(Math.exp(-event.deltaY * 0.01), { x: event.clientX - rect.left, y: event.clientY - rect.top });
+      } else {
+        setView((current) => ({ ...current, x: current.x - event.deltaX, y: current.y - event.deltaY }));
+      }
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, [frame, setView, zoomAt, wheelPans]);
+
+  function nodeAt(point: Point, except: string): string | null {
+    const hit = names.find((name) => {
+      const at = positions[name.id];
+      return name.id !== except && point.x >= at.x && point.x <= at.x + NODE_WIDTH && point.y >= at.y && point.y <= at.y + NODE_HEIGHT;
+    });
+    return hit?.id ?? null;
+  }
+
+  function startNodeDrag(event: React.PointerEvent, id: string) {
+    event.stopPropagation();
+    frame.current?.setPointerCapture(event.pointerId);
+    const point = toCanvas(event.clientX, event.clientY);
+    const at = positions[id];
+    setDrag({ id, grab: { x: point.x - at.x, y: point.y - at.y }, current: at, moved: false, target: null });
+  }
+
+  function startPan(event: React.PointerEvent) {
+    frame.current?.setPointerCapture(event.pointerId);
+    pan.current = { client: { x: event.clientX, y: event.clientY }, view, moved: false };
+  }
+
+  function onPointerMove(event: React.PointerEvent) {
+    if (drag) {
+      const point = toCanvas(event.clientX, event.clientY);
+      const current = { x: point.x - drag.grab.x, y: point.y - drag.grab.y };
+      const moved = drag.moved || Math.hypot(current.x - positions[drag.id].x, current.y - positions[drag.id].y) > DRAG_THRESHOLD;
+      setDrag({ ...drag, current, moved, target: moved ? nodeAt(point, drag.id) : null });
+    } else if (pan.current) {
+      const dx = event.clientX - pan.current.client.x;
+      const dy = event.clientY - pan.current.client.y;
+      if (Math.hypot(dx, dy) > DRAG_THRESHOLD) pan.current.moved = true;
+      setView({ ...pan.current.view, x: pan.current.view.x + dx, y: pan.current.view.y + dy });
+    }
+  }
+
+  function onPointerUp() {
+    if (drag) {
+      if (!drag.moved) props.onSelect(drag.id);
+      else if (drag.target) props.onBreed(drag.id, drag.target);
+      else props.onMove(drag.id, drag.current);
+      setDrag(null);
+    } else if (pan.current) {
+      if (!pan.current.moved) props.onSelect(null);
+      pan.current = null;
+    }
+  }
+
+  // Names bred together share both parents and the second they were saved.
+  const groups = new Map<string, NameRow[]>();
+  for (const name of names) {
+    if (!name.parent_a || !name.parent_b || !positions[name.parent_a] || !positions[name.parent_b]) continue;
+    const key = `${name.parent_a}|${name.parent_b}|${name.created_at.slice(0, 19)}`;
+    groups.set(key, [...(groups.get(key) ?? []), name]);
+  }
+  const families = [...groups].map(([key, children]) => {
+    const parentIds = [children[0].parent_a!, children[0].parent_b!];
+    return {
+      id: key,
+      parents: parentIds.map(positionOf),
+      children: children.map((child) => positionOf(child.id)),
+      highlighted: [...parentIds, ...children.map((child) => child.id)].includes(selectedId ?? ""),
+    };
+  });
+
+  return (
+    <div
+      ref={frame}
+      onPointerDown={startPan}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      className="canvas-dots relative h-full w-full cursor-default touch-none overflow-hidden"
+      style={{ backgroundSize: `${22 * view.scale}px ${22 * view.scale}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
+    >
+      <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
+        <LineageLines families={families} />
+        {names.map((name) => (
+          <NameNode
+            key={name.id}
+            name={name}
+            at={positionOf(name.id)}
+            selected={selectedId === name.id}
+            dropTarget={drag?.target === name.id}
+            dragging={drag?.id === name.id && drag.moved}
+            fresh={freshIds.has(name.id)}
+            onPointerDown={(event) => startNodeDrag(event, name.id)}
+            onRate={(status) => props.onRate(name.id, status)}
+            onBreedWith={() => props.onBreedWith(name.id)}
+          />
+        ))}
+        {pendingPair && Array.from({ length: HATCH_COUNT }, (_, i) => <GhostNode key={i} at={positions[`ghost-${i}`]} />)}
+      </div>
+      {props.overlay({ zoomIn: () => zoomAt(1.2), zoomOut: () => zoomAt(1 / 1.2), fit: fitAll, scale: view.scale })}
+    </div>
+  );
+}

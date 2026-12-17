@@ -45,7 +45,7 @@ export function SignUpForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <div>
         <div className="mb-6">
-          <h1 className="name-type text-5xl">Sign up</h1>
+          <h1 className="name-type text-4xl">Sign up</h1>
           <p className="mt-3 text-muted-foreground">Make an account to start breeding names.</p>
         </div>
         <div>

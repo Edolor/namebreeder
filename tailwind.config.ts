@@ -9,7 +9,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
       colors: {
@@ -49,8 +49,13 @@ export default {
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "var(--radius)",
-        sm: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
+      },
+      boxShadow: {
+        card: "0 1px 2px rgb(16 16 20 / 0.05), 0 4px 14px rgb(16 16 20 / 0.06)",
+        lift: "0 2px 6px rgb(16 16 20 / 0.06), 0 14px 36px rgb(16 16 20 / 0.12)",
+        float: "0 1px 2px rgb(16 16 20 / 0.06), 0 10px 40px rgb(16 16 20 / 0.14)",
       },
     },
   },

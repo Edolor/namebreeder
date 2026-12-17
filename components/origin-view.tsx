@@ -2,18 +2,18 @@
 
 import type { Origin } from "@/lib/types";
 
-const linkStyle = "font-semibold underline underline-offset-4";
+const linkStyle = "font-medium text-accent-foreground hover:underline";
 
 type Props = { name: string; story: string; origin: Origin | null; loading: boolean; message: string | null; onLoad: () => void };
 
 export function OriginView({ name, story, origin, loading, message, onLoad }: Props) {
   return (
-    <div className="mt-2 flex flex-col gap-4 border-t border-foreground pt-4 text-base animate-in fade-in duration-200">
+    <div className="flex flex-col gap-5 text-[14px] leading-relaxed animate-in fade-in duration-200">
       <section>
-        <h4 className="text-sm font-semibold">Where it&apos;s from</h4>
-        {loading && <p className="mt-1">Looking it up.</p>}
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Where it&apos;s from</h4>
+        {loading && <p className="mt-1 text-muted-foreground">Looking it up on Wiktionary.</p>}
         {!origin && !loading && (
-          <button className="mt-1 font-semibold underline underline-offset-4" onClick={onLoad}>
+          <button className="mt-2 rounded-lg bg-secondary px-3 py-1.5 text-sm font-medium hover:bg-accent" onClick={onLoad}>
             {message ? "Try again" : "Look it up"}
           </button>
         )}
@@ -24,14 +24,14 @@ export function OriginView({ name, story, origin, loading, message, onLoad }: Pr
             {origin.plain ? <p className="mt-1">{origin.plain}</p> : <p className="mt-1 whitespace-pre-line">{origin.source}</p>}
             {origin.plain && (
               <details className="mt-2 text-sm">
-                <summary className="cursor-pointer font-semibold">Read the source</summary>
+                <summary className="cursor-pointer font-medium text-muted-foreground">Read the source</summary>
                 <p className="mt-1 whitespace-pre-line">{origin.source}</p>
               </details>
             )}
             {origin.picture && (
               <figure className="mt-3">
-                <img src={origin.picture.url} alt={`${name}, from Wikimedia Commons`} loading="lazy" className="max-h-56 w-full rounded border border-foreground object-cover" />
-                <figcaption className="mt-1 text-xs">
+                <img src={origin.picture.url} alt={`${name}, from Wikimedia Commons`} loading="lazy" className="max-h-56 w-full rounded-xl object-cover shadow-card" />
+                <figcaption className="mt-1.5 text-xs text-muted-foreground">
                   {origin.picture.author},{" "}
                   {origin.picture.licenceUrl ? (
                     <a className={linkStyle} href={origin.picture.licenceUrl} target="_blank" rel="noreferrer">
@@ -47,7 +47,7 @@ export function OriginView({ name, story, origin, loading, message, onLoad }: Pr
                 </figcaption>
               </figure>
             )}
-            <p className="mt-3 text-xs">
+            <p className="mt-3 text-xs text-muted-foreground">
               <a className={linkStyle} href={origin.wiktionaryUrl} target="_blank" rel="noreferrer">
                 Wiktionary
               </a>
@@ -61,7 +61,7 @@ export function OriginView({ name, story, origin, loading, message, onLoad }: Pr
         )}
       </section>
       <section>
-        <h4 className="text-sm font-semibold">Our story</h4>
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Why it fits</h4>
         <p className="mt-1">{story}</p>
       </section>
     </div>

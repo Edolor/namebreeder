@@ -14,10 +14,14 @@ async function send<T>(url: string, method: string, body: unknown): Promise<{ ok
   }
 }
 
+export type BreedOutcome =
+  | { ok: true; names: NameRow[]; rejected: { name: string; reason: string }[] }
+  | { ok: false; message: string };
+
 /** Board state: names change at once on screen and go back if saving fails. */
 export function useNames(projectId: string, initial: NameRow[]) {
   const [names, setNames] = useState(initial);
-  const [hatching, setHatching] = useState(false);
+  const [pendingPair, setPendingPair] = useState<[string, string] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [originState, setOriginState] = useState<Record<string, { loading: boolean; message: string | null }>>({});
 
@@ -26,6 +30,7 @@ export function useNames(projectId: string, initial: NameRow[]) {
     const result = await send<{ origin: NameRow["origin"] }>("/api/origin", "POST", { nameId: id });
     setOriginState((current) => ({ ...current, [id]: { loading: false, message: result.ok ? null : result.message } }));
     if (result.ok) setNames((current) => current.map((name) => (name.id === id ? { ...name, origin: result.data.origin } : name)));
+    return result;
   }
 
   async function setStatus(id: string, status: Status) {
@@ -39,18 +44,21 @@ export function useNames(projectId: string, initial: NameRow[]) {
       return null;
     }
     setNames((current) => current.map((name) => (name.id === id ? result.data.name : name)));
-    if (status === "starred" && !result.data.name.origin) loadOrigin(id);
     return result.data;
   }
 
-  async function breedPair(parentA: string, parentB: string) {
-    if (hatching || parentA === parentB) return;
-    setHatching(true);
+  async function breedPair(parentA: string, parentB: string): Promise<BreedOutcome | null> {
+    if (pendingPair || parentA === parentB) return null;
+    setPendingPair([parentA, parentB]);
     setMessage(null);
-    const result = await send<{ names: NameRow[] }>("/api/breed", "POST", { projectId, parentA, parentB });
-    setHatching(false);
-    if (!result.ok) return setMessage(result.message);
+    const result = await send<{ names: NameRow[]; rejected: { name: string; reason: string }[] }>("/api/breed", "POST", { projectId, parentA, parentB });
+    setPendingPair(null);
+    if (!result.ok) {
+      setMessage(result.message);
+      return { ok: false, message: result.message };
+    }
     setNames((current) => [...result.data.names, ...current]);
+    return { ok: true, names: result.data.names, rejected: result.data.rejected ?? [] };
   }
 
   const [crownReason, setCrownReason] = useState<string | null>(null);
@@ -58,16 +66,20 @@ export function useNames(projectId: string, initial: NameRow[]) {
   async function crown(id: string) {
     setMessage(null);
     const result = await send<{ reason: string }>("/api/crown", "POST", { nameId: id });
-    if (!result.ok) return setMessage(result.message);
+    if (!result.ok) {
+      setMessage(result.message);
+      return null;
+    }
     setNames((current) =>
       current.map((name) =>
         name.id === id ? { ...name, status: "crowned" } : name.status === "crowned" ? { ...name, status: "starred" } : name,
       ),
     );
     setCrownReason(result.data.reason);
+    return result.data.reason;
   }
 
-  return { loadOrigin, crown, crownReason, names, setNames, hatching, message, setMessage, setStatus, breedPair, originState };
+  return { loadOrigin, crown, crownReason, names, setNames, pendingPair, message, setMessage, setStatus, breedPair, originState };
 }
 
 export { send };

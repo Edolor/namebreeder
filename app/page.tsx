@@ -1,44 +1,68 @@
+import { ArrowRight, BookOpen, GitMerge, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { LandingBoard } from "@/components/landing-board";
+import { Logo } from "@/components/logo";
+
+const STEPS = [
+  { icon: GitMerge, title: "Breed two names", body: "Drag one onto another. Their meanings and sounds are crossed into four new names, linked to their parents." },
+  { icon: ThumbsUp, title: "Keep or pass", body: "Each choice teaches it your taste. Say why in your own words and it becomes a rule every batch follows." },
+  { icon: BookOpen, title: "Know where it comes from", body: "Keep a name and its real history opens beside it, sourced from Wiktionary, with a picture when one fits." },
+];
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-svh max-w-7xl flex-col px-6 py-8 md:px-12">
-      <header className="flex items-center justify-between">
-        <p className="name-type text-2xl">Namebreeder</p>
-        <nav className="flex gap-5 text-sm font-semibold">
-          <Link href="/auth/login" className="underline-offset-4 hover:underline">
+    <main className="min-h-svh bg-background">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <Logo />
+        <nav className="flex items-center gap-2 text-sm font-medium">
+          <Link href="/auth/login" className="rounded-lg px-3 py-2 hover:bg-secondary">
             Log in
           </Link>
-          <Link href="/auth/sign-up" className="underline-offset-4 hover:underline">
+          <Link href="/auth/sign-up" className="rounded-lg bg-foreground px-3 py-2 text-background hover:bg-foreground/90">
             Sign up
           </Link>
         </nav>
       </header>
 
-      <h1 className="name-type mt-10 text-[clamp(3.5rem,11vw,10rem)]">Breed a name worth keeping.</h1>
-      <p className="mt-4 max-w-2xl text-xl">For anyone starting something and hating every name so far.</p>
+      <section className="mx-auto max-w-6xl px-6 pb-10 pt-12 text-center md:pt-20">
+        <p className="mx-auto w-fit rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">A naming tool for new projects</p>
+        <h1 className="name-type mx-auto mt-5 max-w-3xl text-[clamp(2.6rem,6vw,4.75rem)]">Breed names like ideas, not lists.</h1>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">
+          Start from a few names. Cross the ones you like, pass on the rest, and watch a family tree of names grow toward the one you keep.
+        </p>
+        <Link href="/auth/sign-up" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-medium text-primary-foreground shadow-card hover:bg-primary/90">
+          Start naming <ArrowRight className="size-4" />
+        </Link>
+      </section>
 
-      <section className="mt-10">
+      <section className="mx-auto max-w-6xl px-4 md:px-6">
         <LandingBoard />
       </section>
 
-      <section className="mt-24 flex flex-col gap-6">
-        <p className="text-sm font-semibold text-muted-foreground">Every word has a past.</p>
-        <p className="name-type text-[clamp(4rem,16vw,14rem)]">Canary</p>
-        <p className="max-w-2xl text-2xl">Canaries are named after the Canary Islands. The islands are named after dogs.</p>
-        <p className="text-sm">
-          <a className="font-semibold underline underline-offset-4" href="https://en.wiktionary.org/wiki/canary" target="_blank" rel="noreferrer">
-            Wiktionary
-          </a>
-          , CC BY-SA 4.0. Star a name in your own project and its real history opens beside it.
-        </p>
+      <section className="mx-auto grid max-w-6xl gap-4 px-6 py-20 md:grid-cols-3">
+        {STEPS.map((step) => (
+          <div key={step.title} className="rounded-2xl bg-card p-6 shadow-card">
+            <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-foreground">
+              <step.icon className="size-5" />
+            </span>
+            <h2 className="name-type mt-5 text-xl">{step.title}</h2>
+            <p className="mt-2 text-[15px] text-muted-foreground">{step.body}</p>
+          </div>
+        ))}
       </section>
 
-      <section className="my-24">
-        <Link href="/auth/sign-up" className="name-type inline-block rounded bg-primary px-8 py-5 text-3xl md:text-5xl">
-          Keep breeding
-        </Link>
+      <section className="mx-auto max-w-6xl px-6 pb-24">
+        <div className="rounded-3xl bg-foreground p-8 text-background md:p-14">
+          <p className="text-sm font-medium opacity-60">Every word has a past</p>
+          <p className="name-type mt-3 text-[clamp(3rem,9vw,6.5rem)]">Canary</p>
+          <p className="mt-3 max-w-xl text-lg opacity-85">Canaries are named after the Canary Islands. The islands are named after dogs.</p>
+          <p className="mt-6 text-sm opacity-60">
+            <a className="underline" href="https://en.wiktionary.org/wiki/canary" target="_blank" rel="noreferrer">
+              Wiktionary
+            </a>
+            , CC BY-SA 4.0
+          </p>
+        </div>
       </section>
     </main>
   );

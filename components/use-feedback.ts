@@ -22,10 +22,12 @@ export function useFeedback(projectId: string, initialRules: Rule[]) {
     return `New rule: ${result.data.rules.map((rule) => rule.label).join(", ")}`;
   }
 
-  async function ask(nameId: string, trait: Trait) {
-    if (question) return;
+  async function ask(nameId: string, trait: Trait): Promise<string | null> {
+    if (question) return null;
     const result = await send<Omit<Question, "nameId">>("/api/question", "POST", { projectId, nameId, trait });
-    if (result.ok) setQuestion({ nameId, ...result.data });
+    if (!result.ok) return null;
+    setQuestion({ nameId, ...result.data });
+    return result.data.question;
   }
 
   async function removeRule(id: string) {

@@ -1,0 +1,87 @@
+"use client";
+
+import { Crown, GitMerge, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import { NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/canvas/layout";
+import type { NameRow } from "@/lib/types";
+
+const SLOT_LABELS: Record<NameRow["slot"], string> = {
+  seed: "Starting name",
+  meaning: "Meaning",
+  sound: "Sound",
+  wildcard: "Wildcard",
+  outlier: "Against your taste",
+};
+
+type Props = {
+  name: NameRow;
+  at: Point;
+  selected: boolean;
+  dropTarget: boolean;
+  dragging: boolean;
+  fresh: boolean;
+  onPointerDown: (event: React.PointerEvent) => void;
+  onRate: (status: NameRow["status"]) => void;
+  onBreedWith: () => void;
+};
+
+const iconButton =
+  "grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+
+export function NameNode({ name, at, selected, dropTarget, dragging, fresh, onPointerDown, onRate, onBreedWith }: Props) {
+  const kept = name.status === "starred" || name.status === "crowned";
+  const killed = name.status === "killed";
+  const ring = dropTarget ? "ring-4 ring-primary" : selected ? "ring-2 ring-primary" : kept ? "ring-2 ring-primary/40" : "";
+
+  return (
+    <div
+      data-node={name.id}
+      onPointerDown={onPointerDown}
+      style={{ transform: `translate(${at.x}px, ${at.y}px)`, width: NODE_WIDTH, height: NODE_HEIGHT }}
+      className={`group absolute left-0 top-0 touch-none select-none ${dragging ? "z-30" : "z-10"} ${
+        dragging ? "" : "transition-transform duration-200 ease-out"
+      }`}
+    >
+      <div
+        className={`flex h-full flex-col rounded-xl bg-card p-4 ${ring} ${fresh ? "animate-hatch" : ""} ${
+          dragging ? "scale-[1.03] cursor-grabbing shadow-lift" : "cursor-grab shadow-card hover:shadow-lift"
+        } ${dropTarget ? "scale-105" : ""} ${killed ? "opacity-45 grayscale" : ""} transition-[box-shadow,transform,opacity] duration-200`}
+      >
+        <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
+          <span>{dropTarget ? "Drop to breed" : SLOT_LABELS[name.slot]}</span>
+          {name.status === "crowned" ? (
+            <Crown className="size-4 text-primary" aria-label="Winner" />
+          ) : kept ? (
+            <Star className="size-4 fill-primary text-primary" aria-label="Kept" />
+          ) : null}
+        </div>
+        <p className={`name-type mt-1 truncate pb-1 text-[26px] ${killed ? "line-through" : ""}`}>{name.name}</p>
+        <p className="line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">{name.story}</p>
+        <div className="mt-auto flex items-center gap-0.5 opacity-70 transition-opacity group-hover:opacity-100" onPointerDown={(e) => e.stopPropagation()}>
+          <button className={`${iconButton} ${kept ? "text-primary" : ""}`} onClick={() => onRate(kept ? "new" : "starred")} title="Keep (K)" aria-label={`Keep ${name.name}`}>
+            <ThumbsUp className="size-4" />
+          </button>
+          <button className={`${iconButton} ${killed ? "text-destructive" : ""}`} onClick={() => onRate(killed ? "new" : "killed")} title="Pass (X)" aria-label={`Pass on ${name.name}`}>
+            <ThumbsDown className="size-4" />
+          </button>
+          <button className={`${iconButton} ml-auto`} onClick={onBreedWith} title="Breed with another name (B)" aria-label={`Breed ${name.name} with another name`}>
+            <GitMerge className="size-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function GhostNode({ at }: { at: Point }) {
+  return (
+    <div
+      style={{ transform: `translate(${at.x}px, ${at.y}px)`, width: NODE_WIDTH, height: NODE_HEIGHT }}
+      className="absolute left-0 top-0 grid place-items-center rounded-xl border-2 border-dashed border-primary/40 bg-accent/60"
+    >
+      <span className="flex items-center gap-2 text-sm font-medium text-accent-foreground">
+        <span className="size-2 animate-ping rounded-full bg-primary" />
+        Hatching
+      </span>
+    </div>
+  );
+}

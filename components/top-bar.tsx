@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, Plus } from "lucide-react";
 import Link from "next/link";
 import {
   DropdownMenu,
@@ -8,23 +9,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Logo } from "./logo";
 import { LogoutButton } from "./logout-button";
 
-type Props = { projects: { id: string; title: string }[]; currentTitle?: string };
+type Props = { projects: { id: string; title: string }[]; currentTitle?: string; brief?: string };
 
-export function TopBar({ projects, currentTitle }: Props) {
+export function TopBar({ projects, currentTitle, brief }: Props) {
   return (
-    <header className="flex items-center justify-between gap-4">
-      <Link href="/projects" className="name-type text-2xl">
-        Namebreeder
-      </Link>
-      <div className="flex items-center gap-3">
-        {projects.length > 0 && (
+    <header className="flex h-14 shrink-0 items-center gap-3 bg-card px-4 shadow-[0_1px_0_hsl(var(--border))]">
+      <Logo href="/projects" />
+      {projects.length > 0 && (
+        <>
+          <span className="text-muted-foreground/50">/</span>
           <DropdownMenu>
-            <DropdownMenuTrigger className="max-w-[45vw] truncate rounded border border-foreground bg-card px-3 py-2 text-sm font-semibold">
-              {currentTitle ?? "Projects"}
+            <DropdownMenuTrigger className="flex max-w-[40vw] items-center gap-1 truncate rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-secondary">
+              <span className="truncate">{currentTitle ?? "Projects"}</span>
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="max-w-xs">
+            <DropdownMenuContent align="start" className="max-w-xs">
               {projects.map((project) => (
                 <DropdownMenuItem key={project.id} asChild>
                   <Link href={`/projects/${project.id}`}>{project.title}</Link>
@@ -32,11 +34,16 @@ export function TopBar({ projects, currentTitle }: Props) {
               ))}
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href="/projects">New project</Link>
+                <Link href="/projects" className="flex items-center gap-2">
+                  <Plus className="size-4" /> New project
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        )}
+        </>
+      )}
+      {brief && <p className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground lg:block">Naming: {brief}</p>}
+      <div className="ml-auto">
         <LogoutButton />
       </div>
     </header>

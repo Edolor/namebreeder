@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 
 const defaultUrl = process.env.VERCEL_URL
@@ -12,18 +12,8 @@ export const metadata: Metadata = {
   description: "Breed names together until one is worth keeping.",
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  display: "swap",
-  subsets: ["latin"],
-});
-
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-display",
-  weight: "800",
-  display: "swap",
-  subsets: ["latin"],
-});
+const inter = Inter({ variable: "--font-sans", display: "swap", subsets: ["latin"] });
+const interTight = Inter_Tight({ variable: "--font-display", display: "swap", subsets: ["latin"] });
 
 export default function RootLayout({
   children,
@@ -32,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${bricolage.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${interTight.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

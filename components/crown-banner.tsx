@@ -14,20 +14,20 @@ export function CrownBanner({ name, reason }: { name: NameRow; reason: string })
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded border border-foreground bg-primary p-6 animate-in fade-in zoom-in-95 duration-200 md:p-10">
-      <p className="text-sm font-semibold">The winner</p>
-      <h2 className="name-type break-words text-[clamp(3.5rem,9vw,8rem)]">{name.name}</h2>
-      <p className="max-w-2xl text-lg">{reason}</p>
+    <section className="flex flex-col gap-3 rounded-2xl bg-primary p-5 text-primary-foreground animate-hatch">
+      <p className="text-xs font-semibold uppercase tracking-wide opacity-80">The winner</p>
+      <h2 className="name-type break-words text-4xl">{name.name}</h2>
+      <p className="text-sm">{reason}</p>
       {name.origin?.found && (
-        <p className="max-w-2xl">
+        <p className="text-sm opacity-90">
           <span className="font-semibold">Where it&apos;s from: </span>
           {name.origin.plain ?? name.origin.source}{" "}
-          <a className="font-semibold underline underline-offset-4" href={name.origin.wiktionaryUrl} target="_blank" rel="noreferrer">
+          <a className="font-semibold underline" href={name.origin.wiktionaryUrl} target="_blank" rel="noreferrer">
             Wiktionary
           </a>
         </p>
       )}
-      <button onClick={copy} className="self-start rounded bg-foreground px-5 py-3 font-semibold text-background">
+      <button onClick={copy} className="self-start rounded-lg bg-card px-4 py-2 text-sm font-medium text-foreground">
         {copied ? "Copied" : "Copy to share"}
       </button>
     </section>

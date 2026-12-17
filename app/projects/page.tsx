@@ -1,3 +1,4 @@
+import { ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProjectForm } from "@/components/project-form";
@@ -20,22 +21,31 @@ export default async function ProjectsPage() {
   const list = projects ?? [];
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-14 px-6 py-8 md:px-12">
+    <main className="flex min-h-svh flex-col">
       <TopBar projects={list} />
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-6 py-12">
       <ProjectForm />
       <section>
-        <h2 className="text-sm font-semibold text-muted-foreground">Your projects</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your projects</h2>
         {list.length === 0 ? (
-          <p className="mt-3 text-lg">Nothing yet. Describe what you are naming above and eight names will be waiting.</p>
+          <p className="mt-3 rounded-2xl bg-card p-6 text-muted-foreground shadow-card">Nothing yet. Describe what you are naming above and eight names will be waiting on your canvas.</p>
         ) : (
-          <ul className="mt-3 flex flex-col">
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {list.map((project) => {
               const starred = project.names.filter((name) => name.status === "starred" || name.status === "crowned").length;
               return (
                 <li key={project.id}>
-                  <Link href={`/projects/${project.id}`} className="flex items-baseline justify-between gap-4 py-3 hover:text-primary">
-                    <span className="name-type text-3xl md:text-5xl">{project.title}</span>
-                    <span className="shrink-0 text-sm text-muted-foreground">{starred} starred</span>
+                  <Link
+                    href={`/projects/${project.id}`}
+                    className="group flex h-full flex-col gap-6 rounded-2xl bg-card p-5 shadow-card transition-shadow hover:shadow-lift"
+                  >
+                    <span className="name-type text-2xl">{project.title}</span>
+                    <span className="mt-auto flex items-center justify-between text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        <Star className="size-4" /> {starred} kept of {project.names.length}
+                      </span>
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </Link>
                 </li>
               );
@@ -43,6 +53,7 @@ export default async function ProjectsPage() {
           </ul>
         )}
       </section>
+      </div>
     </main>
   );
 }

@@ -1,9 +1,10 @@
 export const NODE_WIDTH = 232;
-export const NODE_HEIGHT = 136;
+export const NODE_HEIGHT = 156;
 const GAP_X = 32;
 const GAP_Y = 40;
 const GENERATION_GAP = 120;
 const SEED_COLUMNS = 4;
+const SMALL_SET_COLUMNS = 2;
 
 export type LayoutInput = { id: string; parent_a: string | null; parent_b: string | null; created_at: string };
 export type Point = { x: number; y: number };
@@ -19,6 +20,8 @@ export function layoutNames(names: LayoutInput[], moved: Record<string, Point> =
   const positions: Record<string, Point> = {};
   const placed: Point[] = [];
   let seedCount = 0;
+  const seedTotal = ordered.filter((name) => !name.parent_a || !ids.has(name.parent_a)).length;
+  const columns = seedTotal <= 4 ? SMALL_SET_COLUMNS : SEED_COLUMNS;
 
   const isFree = (point: Point) =>
     placed.every((other) => Math.abs(other.x - point.x) >= NODE_WIDTH + GAP_X / 2 || Math.abs(other.y - point.y) >= NODE_HEIGHT + GAP_Y / 2);
@@ -34,7 +37,7 @@ export function layoutNames(names: LayoutInput[], moved: Record<string, Point> =
       for (const name of batch) {
         let point: Point;
         do {
-          point = { x: (seedCount % SEED_COLUMNS) * (NODE_WIDTH + GAP_X), y: Math.floor(seedCount / SEED_COLUMNS) * (NODE_HEIGHT + GAP_Y) };
+          point = { x: (seedCount % columns) * (NODE_WIDTH + GAP_X), y: Math.floor(seedCount / columns) * (NODE_HEIGHT + GAP_Y) };
           seedCount += 1;
         } while (!isFree(point));
         place(name.id, point);

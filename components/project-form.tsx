@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { StarterKey } from "@/lib/landing/pairs";
@@ -42,9 +43,10 @@ export function ProjectForm() {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <label htmlFor="brief" className="name-type text-4xl md:text-6xl">
+      <label htmlFor="brief" className="name-type text-4xl">
         What are you naming?
       </label>
+      <p className="-mt-2 text-muted-foreground">Describe it in a line. You get eight names on a canvas to breed from.</p>
       <textarea
         id="brief"
         value={brief}
@@ -54,28 +56,34 @@ export function ProjectForm() {
         required
         rows={2}
         placeholder="One line is enough"
-        className="w-full resize-none rounded border border-foreground bg-card p-4 text-xl md:text-2xl"
+        className="w-full resize-none rounded-2xl bg-card p-4 text-lg shadow-card outline-none ring-primary placeholder:text-muted-foreground focus:ring-2"
       />
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <span className="text-muted-foreground">Try:</span>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Try</span>
         {EXAMPLES.map((example) => (
-          <button key={example} type="button" className="font-semibold underline-offset-4 hover:underline" onClick={() => setBrief(example)}>
+          <button key={example} type="button" className="rounded-full bg-card px-3 py-1 shadow-card hover:bg-accent" onClick={() => setBrief(example)}>
             {example}
           </button>
         ))}
       </div>
       {carried.length > 0 && (
-        <label className="flex items-center gap-3 rounded border border-foreground bg-card p-4">
-          <input type="checkbox" checked={bringThem} onChange={(event) => setBringThem(event.target.checked)} className="size-5 accent-[#FF4B33]" />
+        <label className="flex items-center gap-3 rounded-2xl bg-accent p-4 text-sm">
+          <input type="checkbox" checked={bringThem} onChange={(event) => setBringThem(event.target.checked)} className="size-4 accent-[hsl(var(--primary))]" />
           <span>
             Bring <span className="font-semibold">{carried.map((key) => key.name).join(" and ")}</span> from the front page into this
             project?
           </span>
         </label>
       )}
-      {message && <p className="font-semibold">{message}</p>}
-      <button type="submit" disabled={saving} className="self-start rounded bg-primary px-6 py-3 text-lg font-semibold disabled:opacity-60">
+      {message && <p className="text-sm font-medium text-destructive">{message}</p>}
+      <button
+        type="submit"
+        disabled={saving}
+        className="flex items-center gap-2 self-start rounded-xl bg-primary px-5 py-3 font-medium text-primary-foreground shadow-card hover:bg-primary/90 disabled:opacity-70"
+      >
+        {saving ? <Loader2 className="size-4 animate-spin" /> : null}
         {saving ? "Finding eight names to start with" : "Start naming"}
+        {saving ? null : <ArrowRight className="size-4" />}
       </button>
     </form>
   );

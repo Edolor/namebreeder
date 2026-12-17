@@ -20,9 +20,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!project.data) notFound();
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-7xl flex-col gap-8 px-6 py-8 md:px-12">
-      <TopBar projects={projects.data ?? []} currentTitle={project.data.title} />
-      <h1 className="text-lg text-muted-foreground">{project.data.brief}</h1>
+    <main className="flex h-svh flex-col overflow-hidden">
+      <TopBar projects={projects.data ?? []} currentTitle={project.data.title} brief={project.data.brief} />
       <Board projectId={project.data.id} initialNames={names.data ?? []} initialRules={rules.data ?? []} />
     </main>
   );

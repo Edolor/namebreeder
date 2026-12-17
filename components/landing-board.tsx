@@ -1,15 +1,22 @@
 "use client";
 
-import { DragDropProvider } from "@dnd-kit/react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { LANDING_PARENTS, pairKey } from "@/lib/landing/parents";
 import { landingOffspring } from "@/lib/landing/pairs";
 import type { NameRow, Status } from "@/lib/types";
-import { NameCard } from "./name-card";
+import { ActivityPanel } from "./canvas/activity-panel";
+import { CanvasSurface } from "./canvas/canvas-surface";
+import { Toolbar } from "./canvas/toolbar";
+import { useActivity } from "./canvas/use-activity";
+import { useSavedLayout } from "./canvas/use-saved-layout";
 import { TastePanel } from "./taste-panel";
 
 export const CARRY_KEY = "namebreeder:starred";
+
+// Long enough to see the batch hatch; the names themselves were bred ahead of time.
+const DEMO_HATCH_MS = 900;
 
 type LandingName = NameRow & { pair: string | null };
 
@@ -23,73 +30,95 @@ function toRow(candidate: (typeof LANDING_PARENTS)[number], order: number, paren
 
 export function LandingBoard() {
   const [names, setNames] = useState(() => LANDING_PARENTS.map((parent, i) => toRow(parent, i, null)));
-  const [pairingId, setPairingId] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [breeding, setBreeding] = useState<{ first: string | null } | null>(null);
+  const [pendingPair, setPendingPair] = useState<[string, string] | null>(null);
+  const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
+  const activity = useActivity();
+  const layout = useSavedLayout("landing");
 
   function breed(a: string, b: string) {
-    if (a === b) return;
+    setBreeding(null);
+    if (a === b || pendingPair) return;
+    const finish = activity.start(`Breeding ${a} × ${b}`, [`Crossing what ${a} and ${b} mean and how they sound`, "Hatching new names"]);
     const offspring = landingOffspring(a, b);
-    if (!offspring) return setMessage("These two were not bred in advance. Try two of the first four, or sign up to breed anything.");
-    setMessage(null);
-    setNames((current) => {
-      const fresh = offspring.filter((child) => !current.some((name) => name.name === child.name));
-      return [...fresh.map((child, i) => toRow(child, current.length + i, [a, b])), ...current];
-    });
+    if (!offspring) return finish({ ok: false, results: ["This pair was not bred for the demo. Try two of the first four, or sign up to breed anything."] });
+    setPendingPair([a, b]);
+    setTimeout(() => {
+      setPendingPair(null);
+      setNames((current) => {
+        const fresh = offspring.filter((child) => !current.some((name) => name.name === child.name));
+        const rows = fresh.map((child, i) => toRow(child, current.length + i, [a, b]));
+        setFreshIds(new Set(rows.map((row) => row.id)));
+        return [...rows, ...current];
+      });
+      finish({ ok: true, results: [`Hatched ${offspring.map((child) => child.name).join(", ")}`, "Bred in advance for this demo. Sign up and it breeds live."] });
+    }, DEMO_HATCH_MS);
   }
 
-  function setStatus(id: string, status: Status) {
+  function rate(id: string, status: Status) {
     const next = names.map((name) => (name.id === id ? { ...name, status } : name));
     setNames(next);
     const keep = next.filter((name) => name.status === "starred" && name.pair).map((name) => ({ pair: name.pair, name: name.name }));
     localStorage.setItem(CARRY_KEY, JSON.stringify(keep));
   }
 
-  function pressBreedWith(id: string) {
-    if (!pairingId) return setPairingId(id);
-    breed(pairingId, id);
-    setPairingId(null);
+  function pick(id: string | null) {
+    if (!breeding || !id) return setSelectedId(id);
+    if (!breeding.first) return setBreeding({ first: id });
+    breed(breeding.first, id);
   }
 
-  const alive = names.filter((name) => name.status !== "killed");
-  const hasStar = names.some((name) => name.status === "starred");
+  const kept = names.filter((name) => name.status === "starred" && name.pair);
+  const hint = breeding ? (breeding.first ? `Now pick a name to cross with ${breeding.first}` : "Pick the first name to breed") : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[7fr_3fr]">
-      <DragDropProvider
-        onDragEnd={(event) => {
-          const source = event.operation.source?.id;
-          const target = event.operation.target?.id;
-          if (event.canceled || typeof source !== "string" || typeof target !== "string") return;
-          breed(source, target.replace(/:drop$/, ""));
-        }}
-      >
-        <div className="flex min-w-0 flex-col gap-4">
-          <p className="text-muted-foreground">Drag Ember onto Harbor. Or press Breed with on one, then on another.</p>
-          {message && <p className="rounded border border-foreground bg-card p-4 font-semibold">{message}</p>}
-          <div className="grid items-start gap-4 sm:grid-cols-2">
-            {alive.map((name) => (
-              <NameCard
-                key={name.id}
-                name={name}
-                parents={name.parent_a && name.parent_b ? `${name.parent_a} × ${name.parent_b}` : null}
-                pairingWith={pairingId && pairingId !== name.id ? pairingId : null}
-                isPairingSource={pairingId === name.id}
-                onStatus={(status) => setStatus(name.id, status)}
-                onBreedWith={() => pressBreedWith(name.id)}
+    <div className="flex h-[620px] overflow-hidden rounded-3xl bg-card shadow-float">
+      <div className="relative min-w-0 flex-1">
+        <CanvasSurface
+          names={names}
+          wheelPans={false}
+          moved={layout.moved}
+          selectedId={breeding?.first ?? selectedId}
+          pendingPair={pendingPair}
+          freshIds={freshIds}
+          onSelect={pick}
+          onMove={layout.move}
+          onBreed={breed}
+          onRate={rate}
+          onBreedWith={(id) => setBreeding({ first: id })}
+          overlay={(controls) => (
+            <>
+              {activity.items.length === 0 ? (
+                <p className="pointer-events-none absolute left-4 top-4 z-40 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background shadow-float">
+                  Try it: drag Ember onto Harbor
+                </p>
+              ) : (
+                <ActivityPanel items={activity.items} />
+              )}
+              <Toolbar
+                controls={controls}
+                breeding={!!breeding}
+                hint={hint}
+                canRate={!!selectedId}
+                onSelectMode={() => setBreeding(null)}
+                onBreedMode={() => setBreeding(breeding ? null : { first: selectedId })}
+                onKeep={() => selectedId && rate(selectedId, "starred")}
+                onPass={() => selectedId && rate(selectedId, "killed")}
               />
-            ))}
-          </div>
-          <p className="text-sm text-muted-foreground">These four are bred in advance. Sign up to breed your own.</p>
-        </div>
-      </DragDropProvider>
-      <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+            </>
+          )}
+        />
+      </div>
+      <aside className="hidden w-[300px] flex-col gap-6 overflow-y-auto p-5 shadow-[-1px_0_0_hsl(var(--border))] md:flex">
         <TastePanel names={names} />
-        {hasStar && (
-          <Link href="/auth/sign-up" className="name-type rounded bg-primary px-5 py-4 text-center text-2xl animate-in fade-in duration-200">
-            Keep breeding
+        {kept.length > 0 && (
+          <Link href="/auth/sign-up" className="flex items-center justify-between rounded-xl bg-primary px-4 py-3 text-sm font-medium text-primary-foreground animate-hatch">
+            Keep breeding {kept.map((name) => name.name).join(" and ")}
+            <ArrowRight className="size-4" />
           </Link>
         )}
-      </div>
+      </aside>
     </div>
   );
 }

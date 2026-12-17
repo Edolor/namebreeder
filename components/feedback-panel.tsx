@@ -12,17 +12,18 @@ type Props = {
   onRemoveRule: (id: string) => void;
 };
 
-const wordButton = "font-semibold underline-offset-4 hover:underline";
+const wordButton = "font-medium text-muted-foreground hover:text-foreground";
 
 export function FeedbackPanel({ question, rules, onAnswer, onSkip, onRemoveRule }: Props) {
   return (
     <>
       {question && (
-        <section className="flex flex-col gap-3 rounded border border-foreground bg-primary p-4 animate-in fade-in duration-200">
-          <p className="font-semibold">{question.question}</p>
+        <section className="flex flex-col gap-3 rounded-2xl bg-accent p-4 animate-hatch">
+          <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">A quick question</p>
+          <p className="font-medium">{question.question}</p>
           <div className="flex flex-wrap gap-2">
             {[question.optionA, question.optionB].map((option) => (
-              <button key={option} className="rounded border border-foreground bg-card px-3 py-1 text-sm font-semibold" onClick={() => onAnswer(option)}>
+              <button key={option} className="rounded-lg bg-card px-3 py-1.5 text-sm font-medium shadow-card hover:bg-primary hover:text-primary-foreground" onClick={() => onAnswer(option)}>
                 {option}
               </button>
             ))}
@@ -35,10 +36,10 @@ export function FeedbackPanel({ question, rules, onAnswer, onSkip, onRemoveRule 
       )}
       {rules.length > 0 && (
         <section>
-          <h3 className="text-sm font-semibold text-muted-foreground">Your rules</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Rules every batch follows</h3>
           <ul className="mt-2 flex flex-col gap-1">
             {rules.map((rule) => (
-              <li key={rule.id} className="flex items-baseline justify-between gap-3">
+              <li key={rule.id} className="flex items-center justify-between gap-3 rounded-lg bg-secondary px-3 py-2 text-sm">
                 <span>{rule.label}</span>
                 <button className={`text-sm ${wordButton}`} onClick={() => onRemoveRule(rule.id)}>
                   Remove
