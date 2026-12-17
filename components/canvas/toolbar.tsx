@@ -29,10 +29,10 @@ export function Toolbar({ controls, breeding, hint, canRate, onSelectMode, onBre
           <MixIcon className="size-[18px]" />
         </button>
         <span className="mx-1 h-6 w-px bg-border" />
-        <button onClick={onKeep} disabled={!canRate} title="Keep it (K)" aria-label="Keep selected name" className={`${tool} hover:bg-secondary`}>
+        <button onClick={onKeep} disabled={!canRate} title="Keep it (K)" aria-label="Keep it" className={`${tool} hover:bg-secondary`}>
           <ThumbsUp className="size-[18px]" />
         </button>
-        <button onClick={onPass} disabled={!canRate} title="Not for me (X)" aria-label="Pass on selected name" className={`${tool} hover:bg-secondary`}>
+        <button onClick={onPass} disabled={!canRate} title="Not for me (X)" aria-label="Not for me" className={`${tool} hover:bg-secondary`}>
           <ThumbsDown className="size-[18px]" />
         </button>
         <span className="mx-1 h-6 w-px bg-border" />

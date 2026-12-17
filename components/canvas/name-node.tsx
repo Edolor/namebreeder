@@ -61,10 +61,10 @@ export function NameNode({ name, at, selected, dropTarget, dragging, fresh, onPo
           <button className={`${iconButton} ${kept ? "text-primary" : ""}`} onClick={() => onRate(kept ? "new" : "starred")} title="Keep it (K)" aria-label={`Keep ${name.name}`}>
             <ThumbsUp className="size-4" />
           </button>
-          <button className={`${iconButton} ${killed ? "text-destructive" : ""}`} onClick={() => onRate(killed ? "new" : "killed")} title="Not for me (X)" aria-label={`Pass on ${name.name}`}>
+          <button className={`${iconButton} ${killed ? "text-destructive" : ""}`} onClick={() => onRate(killed ? "new" : "killed")} title="Not for me (X)" aria-label={`Not for me: ${name.name}`}>
             <ThumbsDown className="size-4" />
           </button>
-          <button className={`${iconButton} ml-auto`} onClick={onBreedWith} title="Mix with another name (B)" aria-label={`Breed ${name.name} with another name`}>
+          <button className={`${iconButton} ml-auto`} onClick={onBreedWith} title="Mix with another name (B)" aria-label={`Mix ${name.name} with another name`}>
             <MixIcon />
           </button>
         </div>

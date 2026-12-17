@@ -32,7 +32,7 @@ type Props = {
   onRemoveRule: (id: string) => void;
 };
 
-const action = "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors";
+const action = "flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors";
 
 export function Inspector(props: Props) {
   const { selected } = props;
@@ -71,7 +71,7 @@ function NameDetails({ selected, parents, origin, onClose, onRate, onCrown, onBr
       <p className="-mt-3 text-xs text-muted-foreground">
         Keeping teaches it what you like and looks up the word&apos;s history. Mixing two names hatches four new ones.
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2">
         <button onClick={onBreedWith} className={`${action} bg-secondary hover:bg-accent`}>
           <MixIcon /> Mix with another
         </button>
@@ -92,7 +92,7 @@ function NameDetails({ selected, parents, origin, onClose, onRate, onCrown, onBr
       )}
       <section className="flex flex-col gap-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tell it why</h4>
-        <SayWhy onSend={onSayWhy} placeholder={`What works or doesn't about ${selected.name}?`} />
+        <SayWhy onSend={onSayWhy} placeholder="What works? What doesn&apos;t?" />
         <p className="text-xs text-muted-foreground">Clear wishes become rules every new batch follows.</p>
       </section>
     </div>
