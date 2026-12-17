@@ -1,6 +1,7 @@
 import { ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { DemoReel } from "@/components/demo-reel";
 import { ProjectForm } from "@/components/project-form";
 import { TopBar } from "@/components/top-bar";
 import { createClient } from "@/lib/supabase/server";
@@ -52,6 +53,10 @@ export default async function ProjectsPage() {
             })}
           </ul>
         )}
+      </section>
+      <section>
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">See it in action</h2>
+        <DemoReel />
       </section>
       </div>
     </main>

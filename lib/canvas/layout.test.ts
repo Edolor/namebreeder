@@ -53,6 +53,15 @@ describe("layoutNames", () => {
     expect(after.c).toEqual(before.c);
   });
 
+  it("moves a crowded batch further down, still centred under its parents", () => {
+    const seeds = ["a", "b"].map((id) => node(id));
+    const first = ["x1", "x2"].map((id) => node(id, ["a", "b"], "2026-12-17T11:00:00"));
+    const second = ["y1", "y2"].map((id) => node(id, ["a", "b"], "2026-12-17T11:05:00"));
+    const p = layoutNames([...seeds, ...first, ...second]);
+    expect((p.y1.x + p.y2.x) / 2).toBeCloseTo((p.x1.x + p.x2.x) / 2);
+    expect(p.y1.y).toBeGreaterThan(p.x1.y);
+  });
+
   it("treats a name whose parents are gone as a starting name", () => {
     const positions = layoutNames([node("orphan", ["missing1", "missing2"])]);
     expect(positions.orphan).toEqual({ x: 0, y: 0 });

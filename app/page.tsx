@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { MixIcon } from "@/components/canvas/mix-icon";
+import { DemoReel } from "@/components/demo-reel";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import { LandingBoard } from "@/components/landing-board";
 import { Logo } from "@/components/logo";
@@ -55,6 +56,11 @@ export default function Home() {
             <p className="mt-2 text-[15px] text-muted-foreground">{step.body}</p>
           </div>
         ))}
+      </section>
+
+      <section className="mx-auto max-w-4xl px-6 pb-20">
+        <h2 className="name-type mb-6 text-center text-3xl">See it in action</h2>
+        <DemoReel />
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-24">

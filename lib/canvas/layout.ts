@@ -11,7 +11,7 @@ export type Point = { x: number; y: number };
 
 /**
  * Places every name on the canvas from its lineage: starting names in a grid, and each bred
- * batch in a row centred under its two parents, shifted right until it overlaps nothing.
+ * batch in a row centred under its two parents, moved down until it overlaps nothing.
  * Positions the person dragged by hand win.
  */
 export function layoutNames(names: LayoutInput[], moved: Record<string, Point> = {}): Record<string, Point> {
@@ -50,7 +50,7 @@ export function layoutNames(names: LayoutInput[], moved: Record<string, Point> =
     const rowWidth = batch.length * NODE_WIDTH + (batch.length - 1) * GAP_X;
     let start = { x: (a.x + b.x) / 2 + NODE_WIDTH / 2 - rowWidth / 2, y: Math.max(a.y, b.y) + NODE_HEIGHT + GENERATION_GAP };
     const rowAt = (origin: Point) => batch.map((_, i) => ({ x: origin.x + i * (NODE_WIDTH + GAP_X), y: origin.y }));
-    while (!rowAt(start).every(isFree)) start = { x: start.x + rowWidth + GAP_X, y: start.y };
+    while (!rowAt(start).every(isFree)) start = { x: start.x, y: start.y + NODE_HEIGHT + GAP_Y };
     rowAt(start).forEach((point, i) => place(batch[i].id, point));
   }
   return positions;
