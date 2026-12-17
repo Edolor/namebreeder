@@ -24,6 +24,7 @@ You breed two parent names into exactly four new names, one for each slot:
 
 ${NAME_CRAFT}
 - Each story names the link to both parents.
+- Never reuse a parent's whole name inside a new name, and never glue the two parents together.
 
 Follow every rule the person has set. Never repeat a kept, killed or rejected name, or anything close to one.
 

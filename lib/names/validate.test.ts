@@ -46,4 +46,9 @@ describe("validateOffspring", () => {
     const result = validateOffspring([candidate("Name123")], { existing: [], rules: [] });
     expect(result.rejected[0].reason.length).toBeGreaterThan(0);
   });
+
+  it("rejects a slot label returned in place of a name", () => {
+    const result = validateOffspring([candidate("meaning"), candidate("Wildcard"), candidate("Ashore")], { existing: [], rules: [] });
+    expect(accepted(result)).toEqual(["Ashore"]);
+  });
 });

@@ -1,0 +1,264 @@
+{
+  "Ember+Juniper": [
+    {
+      "name": "Kindle",
+      "story": "A gentle spark echoes Ember, while Juniper’s evergreen character lends the name a natural warmth.",
+      "slot": "meaning",
+      "traits": [
+        "domain:light",
+        "domain:nature",
+        "feel:warm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Cinder",
+      "story": "Its glowing remnant recalls Ember, and its crisp, earthy sound suits Juniper’s woodland calm.",
+      "slot": "sound",
+      "traits": [
+        "domain:light",
+        "domain:nature",
+        "feel:sharp",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Solstice",
+      "story": "It brings Ember’s fire to Juniper’s turning seasons, suggesting a vivid pause in the year.",
+      "slot": "wildcard",
+      "traits": [
+        "domain:light",
+        "domain:nature",
+        "feel:elegant",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Thicket",
+      "story": "A dense thicket pushes beyond Ember’s glow, yet keeps Juniper’s wild, grounded world close.",
+      "slot": "outlier",
+      "traits": [
+        "domain:nature",
+        "feel:bold",
+        "form:real"
+      ]
+    }
+  ],
+  "Harbor+Juniper": [
+    {
+      "name": "Cove",
+      "story": "Cove suggests Harbor's sheltered waters and Juniper's quiet, natural refuge.",
+      "slot": "meaning",
+      "traits": [
+        "domain:place",
+        "domain:nature",
+        "feel:calm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Junco",
+      "story": "Junco echoes Juniper's bright opening and Harbor's coastal, bird-friendly calm.",
+      "slot": "sound",
+      "traits": [
+        "domain:nature",
+        "domain:place",
+        "feel:calm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Haven",
+      "story": "Haven joins Harbor's safe anchorage with the shelter Juniper offers in a wild landscape.",
+      "slot": "wildcard",
+      "traits": [
+        "domain:place",
+        "domain:nature",
+        "feel:warm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Tempest",
+      "story": "Tempest turns Harbor's weathered edge and Juniper's evergreen steadiness into a bold, stormy name.",
+      "slot": "outlier",
+      "traits": [
+        "domain:nature",
+        "domain:place",
+        "feel:bold",
+        "form:real"
+      ]
+    }
+  ],
+  "Juniper+Pixel": [
+    {
+      "name": "Pip",
+      "story": "Juniper lends a bright, botanical note, while Pixel contributes its crisp opening sound and playful brevity.",
+      "slot": "sound",
+      "traits": [
+        "domain:nature",
+        "feel:playful",
+        "feel:sharp",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Mosaic",
+      "story": "Juniper offers natural variety, and Pixel points to tiny units combining into a vivid whole.",
+      "slot": "wildcard",
+      "traits": [
+        "domain:craft",
+        "domain:object",
+        "feel:elegant",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Ledger",
+      "story": "Juniper’s organic ease meets Pixel’s precise, technical edge in a name built for a capable business.",
+      "slot": "outlier",
+      "traits": [
+        "domain:object",
+        "domain:idea",
+        "feel:sharp",
+        "form:real"
+      ]
+    }
+  ],
+  "Ember+Harbor": [
+    {
+      "name": "Ashore",
+      "story": "It brings Ember’s glowing warmth to Harbor’s sheltered shore.",
+      "slot": "meaning",
+      "traits": [
+        "domain:light",
+        "domain:place",
+        "feel:calm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Beacon",
+      "story": "It carries Ember’s light and Harbor’s role as a safe point to reach.",
+      "slot": "sound",
+      "traits": [
+        "domain:light",
+        "domain:place",
+        "feel:bold",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Hearth",
+      "story": "It joins Ember’s fire with Harbor’s shelter in a word for a welcoming home.",
+      "slot": "wildcard",
+      "traits": [
+        "domain:light",
+        "domain:place",
+        "feel:warm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Tempest",
+      "story": "It turns Ember’s heat and Harbor’s waters into a forceful, stormy name.",
+      "slot": "outlier",
+      "traits": [
+        "domain:nature",
+        "domain:place",
+        "feel:sharp",
+        "form:real"
+      ]
+    }
+  ],
+  "Ember+Pixel": [
+    {
+      "name": "Meaningful",
+      "story": "It pairs Ember’s glow of significance with Pixel’s tiny unit of digital meaning.",
+      "slot": "meaning",
+      "traits": [
+        "domain:light",
+        "domain:idea",
+        "feel:warm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Flicker",
+      "story": "It carries Ember’s wavering flame and Pixel’s playful flashes of light.",
+      "slot": "sound",
+      "traits": [
+        "domain:light",
+        "domain:motion",
+        "feel:playful",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Afterimage",
+      "story": "It links Ember’s lingering glow with Pixel’s image, leaving a bright impression behind.",
+      "slot": "wildcard",
+      "traits": [
+        "domain:light",
+        "domain:idea",
+        "feel:elegant",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Kindling",
+      "story": "It turns Ember’s fire into a starting point, while Pixel’s smallness suggests something just beginning.",
+      "slot": "outlier",
+      "traits": [
+        "domain:nature",
+        "domain:motion",
+        "feel:calm",
+        "form:real"
+      ]
+    }
+  ],
+  "Harbor+Pixel": [
+    {
+      "name": "Portico",
+      "story": "Its sheltered entrance recalls Harbor, while its crisp, playful syllables nod to Pixel.",
+      "slot": "meaning",
+      "traits": [
+        "domain:place",
+        "feel:calm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Porthole",
+      "story": "A porthole joins Harbor's maritime world with Pixel's small, framed view.",
+      "slot": "sound",
+      "traits": [
+        "domain:place",
+        "domain:object",
+        "feel:playful",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Beacon",
+      "story": "Like Harbor, it guides arrivals; like Pixel, it suggests a bright point on a screen.",
+      "slot": "wildcard",
+      "traits": [
+        "domain:light",
+        "domain:place",
+        "feel:warm",
+        "form:real"
+      ]
+    },
+    {
+      "name": "Kaleidoscope",
+      "story": "Its shifting patterns contrast Harbor's stillness while echoing Pixel's colorful, playful imagery.",
+      "slot": "outlier",
+      "traits": [
+        "domain:object",
+        "feel:bold",
+        "form:real"
+      ]
+    }
+  ]
+}
