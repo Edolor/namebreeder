@@ -5,6 +5,7 @@ import { KeyboardSensor, PointerActivationConstraints, PointerSensor } from "@dn
 import { useState } from "react";
 import type { NameRow } from "@/lib/types";
 import { NameCard } from "./name-card";
+import { OriginView } from "./origin-view";
 import { TastePanel } from "./taste-panel";
 import { useNames } from "./use-names";
 
@@ -20,7 +21,7 @@ const sensors = [
 ];
 
 export function Board({ projectId, initialNames }: { projectId: string; initialNames: NameRow[] }) {
-  const { names, hatching, message, setStatus, breedPair } = useNames(projectId, initialNames);
+  const { names, hatching, message, setStatus, breedPair, originState } = useNames(projectId, initialNames);
   const [pairingId, setPairingId] = useState<string | null>(null);
 
   const byId = new Map(names.map((name) => [name.id, name.name]));
@@ -45,7 +46,17 @@ export function Board({ projectId, initialNames }: { projectId: string; initialN
       isPairingSource={pairingId === name.id}
       onStatus={(status) => setStatus(name.id, status)}
       onBreedWith={() => pressBreedWith(name.id)}
-    />
+    >
+      {(name.status === "starred" || name.status === "crowned") && (
+        <OriginView
+          name={name.name}
+          story={name.story}
+          origin={name.origin}
+          loading={originState[name.id]?.loading ?? false}
+          message={originState[name.id]?.message ?? null}
+        />
+      )}
+    </NameCard>
   );
 
   return (

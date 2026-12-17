@@ -19,6 +19,14 @@ export function useNames(projectId: string, initial: NameRow[]) {
   const [names, setNames] = useState(initial);
   const [hatching, setHatching] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [originState, setOriginState] = useState<Record<string, { loading: boolean; message: string | null }>>({});
+
+  async function loadOrigin(id: string) {
+    setOriginState((current) => ({ ...current, [id]: { loading: true, message: null } }));
+    const result = await send<{ origin: NameRow["origin"] }>("/api/origin", "POST", { nameId: id });
+    setOriginState((current) => ({ ...current, [id]: { loading: false, message: result.ok ? null : result.message } }));
+    if (result.ok) setNames((current) => current.map((name) => (name.id === id ? { ...name, origin: result.data.origin } : name)));
+  }
 
   async function setStatus(id: string, status: Status) {
     const before = names;
@@ -31,6 +39,7 @@ export function useNames(projectId: string, initial: NameRow[]) {
       return null;
     }
     setNames((current) => current.map((name) => (name.id === id ? result.data.name : name)));
+    if (status === "starred" && !result.data.name.origin) loadOrigin(id);
     return result.data;
   }
 
@@ -44,7 +53,7 @@ export function useNames(projectId: string, initial: NameRow[]) {
     setNames((current) => [...result.data.names, ...current]);
   }
 
-  return { names, setNames, hatching, message, setMessage, setStatus, breedPair, send };
+  return { names, setNames, hatching, message, setMessage, setStatus, breedPair, originState };
 }
 
 export { send };
