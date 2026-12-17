@@ -3,7 +3,10 @@
 import { DragDropProvider } from "@dnd-kit/react";
 import { KeyboardSensor, PointerActivationConstraints, PointerSensor } from "@dnd-kit/dom";
 import { useState } from "react";
-import type { NameRow } from "@/lib/types";
+import type { NameRow, Rule } from "@/lib/types";
+import { FeedbackPanel } from "./feedback-panel";
+import { SayWhy } from "./say-why";
+import { useFeedback } from "./use-feedback";
 import { NameCard } from "./name-card";
 import { OriginView } from "./origin-view";
 import { TastePanel } from "./taste-panel";
@@ -20,8 +23,12 @@ const sensors = [
   KeyboardSensor,
 ];
 
-export function Board({ projectId, initialNames }: { projectId: string; initialNames: NameRow[] }) {
+type Props = { projectId: string; initialNames: NameRow[]; initialRules: Rule[] };
+
+export function Board({ projectId, initialNames, initialRules }: Props) {
   const { names, hatching, message, setStatus, breedPair, originState } = useNames(projectId, initialNames);
+  const feedback = useFeedback(projectId, initialRules);
+  const [openSayWhy, setOpenSayWhy] = useState<string | null>(null);
   const [pairingId, setPairingId] = useState<string | null>(null);
 
   const byId = new Map(names.map((name) => [name.id, name.name]));
@@ -44,7 +51,10 @@ export function Board({ projectId, initialNames }: { projectId: string; initialN
       parents={name.parent_a && name.parent_b ? `${byId.get(name.parent_a) ?? "?"} × ${byId.get(name.parent_b) ?? "?"}` : null}
       pairingWith={pairingId && pairingId !== name.id ? pairingName : null}
       isPairingSource={pairingId === name.id}
-      onStatus={(status) => setStatus(name.id, status)}
+      onStatus={async (status) => {
+        const result = await setStatus(name.id, status);
+        if (result?.conflict) feedback.ask(name.id, result.conflict);
+      }}
       onBreedWith={() => pressBreedWith(name.id)}
     >
       {(name.status === "starred" || name.status === "crowned") && (
@@ -55,6 +65,13 @@ export function Board({ projectId, initialNames }: { projectId: string; initialN
           loading={originState[name.id]?.loading ?? false}
           message={originState[name.id]?.message ?? null}
         />
+      )}
+      {openSayWhy === name.id ? (
+        <SayWhy onSend={(text) => feedback.sayWhy(name.id, text, null)} />
+      ) : (
+        <button className="self-start text-sm text-muted-foreground underline underline-offset-4" onClick={() => setOpenSayWhy(name.id)}>
+          Say why
+        </button>
       )}
     </NameCard>
   );
@@ -76,7 +93,10 @@ export function Board({ projectId, initialNames }: { projectId: string; initialN
           {message && <p className="rounded border border-foreground bg-card p-4 font-semibold">{message}</p>}
           {(hatching || hatched.length > 0) && (
             <section>
-              <h2 className="name-type mb-4 text-3xl">Just hatched</h2>
+              <h2 className="name-type mb-2 text-3xl">Just hatched</h2>
+              {feedback.rules.length > 0 && (
+                <p className="mb-4 text-sm text-muted-foreground">Following: {feedback.rules.map((rule) => rule.label).join(", ")}</p>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 {hatching
                   ? Array.from({ length: HATCH_COUNT }, (_, i) => (
@@ -110,7 +130,19 @@ export function Board({ projectId, initialNames }: { projectId: string; initialN
         </div>
       </DragDropProvider>
       <div className="lg:sticky lg:top-6 lg:self-start">
-        <TastePanel names={names} />
+        <TastePanel names={names}>
+          <FeedbackPanel
+            question={feedback.question}
+            rules={feedback.rules}
+            onAnswer={async (text) => {
+              const reply = await feedback.sayWhy(feedback.question?.nameId ?? null, text, feedback.question?.question ?? null);
+              feedback.setQuestion(null);
+              return reply;
+            }}
+            onSkip={() => feedback.setQuestion(null)}
+            onRemoveRule={feedback.removeRule}
+          />
+        </TastePanel>
       </div>
     </div>
   );

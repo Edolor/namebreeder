@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { NameRow, Status } from "@/lib/types";
+import type { NameRow, Status, Trait } from "@/lib/types";
 
 async function send<T>(url: string, method: string, body: unknown): Promise<{ ok: true; data: T } | { ok: false; message: string }> {
   try {
@@ -32,7 +32,7 @@ export function useNames(projectId: string, initial: NameRow[]) {
     const before = names;
     setNames((current) => current.map((name) => (name.id === id ? { ...name, status } : name)));
     setMessage(null);
-    const result = await send<{ name: NameRow }>(`/api/names/${id}`, "PATCH", { status });
+    const result = await send<{ name: NameRow; conflict: Trait | null }>(`/api/names/${id}`, "PATCH", { status });
     if (!result.ok) {
       setNames(before);
       setMessage(result.message);
