@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NameRow, Rule } from "@/lib/types";
 import { ActivityPanel } from "./canvas/activity-panel";
 import { CanvasSurface } from "./canvas/canvas-surface";
@@ -12,6 +12,8 @@ import { useFeedback } from "./use-feedback";
 import { send, useNames } from "./use-names";
 import type { DomainResult } from "@/lib/domains/domains";
 
+const DOMAIN_BATCH = 12;
+
 type Props = { projectId: string; initialNames: NameRow[]; initialRules: Rule[] };
 
 export function Board({ projectId, initialNames, initialRules }: Props) {
@@ -22,6 +24,8 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [breeding, setBreeding] = useState<{ first: string | null } | null>(null);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
+  const [best, setBest] = useState<Record<string, string | null>>({});
+  const asked = useRef(new Set<string>());
   const [domains, setDomains] = useState<Record<string, { results: DomainResult[] | null; loading: boolean }>>({});
 
   const byId = new Map(names.map((name) => [name.id, name]));
@@ -96,6 +100,18 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
     if (breeding.first !== id) breed(breeding.first, id);
   }
 
+  // Each name's best domain is checked once, in batches the route accepts.
+  useEffect(() => {
+    const fresh = names.filter((name) => !asked.current.has(name.id)).map((name) => name.id);
+    for (let i = 0; i < fresh.length; i += DOMAIN_BATCH) {
+      const batch = fresh.slice(i, i + DOMAIN_BATCH);
+      batch.forEach((id) => asked.current.add(id));
+      send<{ best: Record<string, string | null> }>("/api/domains/best", "POST", { nameIds: batch }).then((result) => {
+        if (result.ok) setBest((current) => ({ ...current, ...result.data.best }));
+      });
+    }
+  }, [names]);
+
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.metaKey || event.ctrlKey) return;
@@ -125,6 +141,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
       <div className="relative min-w-0 flex-1">
         <CanvasSurface
           names={names}
+          domains={best}
           moved={layout.moved}
           selectedId={breeding?.first ?? selectedId}
           pendingPair={pendingPair}

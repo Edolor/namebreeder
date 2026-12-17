@@ -1,5 +1,5 @@
 export const NODE_WIDTH = 232;
-export const NODE_HEIGHT = 156;
+export const NODE_HEIGHT = 182;
 const GAP_X = 32;
 const GAP_Y = 40;
 const GENERATION_GAP = 120;

@@ -14,6 +14,8 @@ export type CanvasControls = { zoomIn: () => void; zoomOut: () => void; fit: () 
 
 type Props = {
   names: NameRow[];
+  /** Best free domain per name: a domain, null when none looked free, missing while checking. */
+  domains?: Record<string, string | null>;
   moved: Record<string, Point>;
   selectedId: string | null;
   pendingPair: [string, string] | null;
@@ -172,7 +174,7 @@ export function CanvasSurface(props: Props) {
       style={{ backgroundSize: `${22 * view.scale}px ${22 * view.scale}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
     >
       <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
-        <LineageLines families={families} />
+        <LineageLines families={families} cards={names.map((name) => positionOf(name.id))} />
         {names.map((name) => (
           <NameNode
             key={name.id}
@@ -182,6 +184,8 @@ export function CanvasSurface(props: Props) {
             dropTarget={drag?.target === name.id}
             dragging={drag?.id === name.id && drag.moved}
             fresh={freshIds.has(name.id)}
+            domain={props.domains ? (name.id in props.domains ? props.domains[name.id] : undefined) : null}
+            showDomain={!!props.domains}
             onPointerDown={(event) => startNodeDrag(event, name.id)}
             onRate={(status) => props.onRate(name.id, status)}
             onBreedWith={() => props.onBreedWith(name.id)}

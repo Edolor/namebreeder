@@ -1,5 +1,6 @@
 export type DomainState = "free" | "taken" | "unknown";
 export type DomainResult = { domain: string; state: DomainState };
+type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 // Only registries that answer directly: a 404 from them reliably means "not registered".
 // Endings like .io and .co are left out because public lookups for them return 404 even for taken names.
@@ -29,7 +30,7 @@ export function registryUrl(domain: string): string | null {
 }
 
 /** Asks the registry whether a domain is registered; anything but a clear answer is "unknown". */
-export async function checkDomain(domain: string, fetchFn: typeof fetch = fetch): Promise<DomainState> {
+export async function checkDomain(domain: string, fetchFn: Fetch = fetch): Promise<DomainState> {
   const url = registryUrl(domain);
   if (!url) return "unknown";
   try {
@@ -40,4 +41,12 @@ export async function checkDomain(domain: string, fetchFn: typeof fetch = fetch)
   } catch {
     return "unknown";
   }
+}
+
+/** The first clean spelling that looks free, checked one at a time so a short name costs few lookups. */
+export async function bestDomain(name: string, fetchFn: Fetch = fetch): Promise<string | null> {
+  for (const domain of domainCandidates(name)) {
+    if ((await checkDomain(domain, fetchFn)) === "free") return domain;
+  }
+  return null;
 }

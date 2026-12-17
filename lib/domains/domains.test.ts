@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { checkDomain, domainCandidates, registryUrl } from "./domains";
+import { bestDomain, checkDomain, domainCandidates, registryUrl } from "./domains";
 
 describe("domainCandidates", () => {
   it("turns a name into clean, typeable domains", () => {
@@ -50,5 +50,18 @@ describe("checkDomain", () => {
   it("says unknown when the registry is busy or down, never free", async () => {
     expect(await checkDomain("ember.com", answer(429))).toBe("unknown");
     expect(await checkDomain("ember.com", vi.fn().mockRejectedValue(new Error("offline")))).toBe("unknown");
+  });
+});
+
+describe("bestDomain", () => {
+  it("returns the first clean spelling that looks free, checking in order and stopping there", async () => {
+    const fetchFn = vi.fn(async (url: string) => new Response(null, { status: url.includes("ember.com") || url.includes("ember.app") ? 200 : 404 }));
+    expect(await bestDomain("Ember", fetchFn)).toBe("ember.dev");
+    expect(fetchFn).toHaveBeenCalledTimes(3);
+  });
+
+  it("returns null when nothing checked looks free", async () => {
+    const fetchFn = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    expect(await bestDomain("Halt", fetchFn)).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Crown, Globe, Star, ThumbsDown, ThumbsUp } from "lucide-react";
 import { MixIcon } from "./mix-icon";
 import { NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/canvas/layout";
 import type { NameRow } from "@/lib/types";
@@ -20,6 +20,8 @@ type Props = {
   dropTarget: boolean;
   dragging: boolean;
   fresh: boolean;
+  domain: string | null | undefined;
+  showDomain: boolean;
   onPointerDown: (event: React.PointerEvent) => void;
   onRate: (status: NameRow["status"]) => void;
   onBreedWith: () => void;
@@ -28,7 +30,7 @@ type Props = {
 const iconButton =
   "grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
 
-export function NameNode({ name, at, selected, dropTarget, dragging, fresh, onPointerDown, onRate, onBreedWith }: Props) {
+export function NameNode({ name, at, selected, dropTarget, dragging, fresh, domain, showDomain, onPointerDown, onRate, onBreedWith }: Props) {
   const kept = name.status === "starred" || name.status === "crowned";
   const killed = name.status === "killed";
   const ring = dropTarget ? "ring-4 ring-primary" : selected ? "ring-2 ring-primary" : kept ? "ring-2 ring-primary/40" : "";
@@ -57,6 +59,11 @@ export function NameNode({ name, at, selected, dropTarget, dragging, fresh, onPo
         </div>
         <p className={`name-type mt-1 truncate pb-1 text-[26px] ${killed ? "line-through" : ""}`}>{name.name}</p>
         <p className="line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">{name.story}</p>
+        {showDomain && (
+          <div className="mt-2 flex min-w-0">
+            <DomainChip domain={domain} />
+          </div>
+        )}
         <div className="mt-auto flex items-center gap-0.5 opacity-70 transition-opacity group-hover:opacity-100" onPointerDown={(e) => e.stopPropagation()}>
           <button className={`${iconButton} ${kept ? "text-primary" : ""}`} onClick={() => onRate(kept ? "new" : "starred")} title="Keep it (K)" aria-label={`Keep ${name.name}`}>
             <ThumbsUp className="size-4" />
@@ -84,5 +91,16 @@ export function GhostNode({ at }: { at: Point }) {
         Hatching
       </span>
     </div>
+  );
+}
+
+function DomainChip({ domain }: { domain: string | null | undefined }) {
+  if (domain === undefined) return <span className="text-[11px] text-muted-foreground/70">Checking domains…</span>;
+  if (domain === null) return <span className="text-[11px] text-muted-foreground/70">No free domain found</span>;
+  return (
+    <span title="Not registered at the registry. Click the name for more." className="flex min-w-0 items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-medium text-accent-foreground">
+      <Globe className="size-3 shrink-0" />
+      <span className="truncate">{domain}</span>
+    </span>
   );
 }

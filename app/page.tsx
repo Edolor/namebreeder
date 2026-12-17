@@ -1,8 +1,8 @@
 import { ArrowRight, BookOpen, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { MixIcon } from "@/components/canvas/mix-icon";
-import { DemoReel } from "@/components/demo-reel";
 import { HeroBackdrop } from "@/components/hero-backdrop";
+import { HeroDemo } from "@/components/hero-demo";
 import { LandingBoard } from "@/components/landing-board";
 import { Logo } from "@/components/logo";
 
@@ -28,17 +28,20 @@ export default function Home() {
       </header>
 
       <section className="relative">
-      <HeroBackdrop />
-      <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-14 text-center md:pb-24 md:pt-24">
-        <p className="mx-auto w-fit rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">A naming tool for new projects</p>
-        <h1 className="name-type mx-auto mt-5 max-w-3xl text-[clamp(2.6rem,6vw,4.75rem)]">Breed names like ideas, not lists.</h1>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">
-          Start from a few names. Cross the ones you like, pass on the rest, and watch a family tree of names grow toward the one you keep.
-        </p>
-        <Link href="/auth/sign-up" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-medium text-primary-foreground shadow-card hover:bg-primary/90">
-          Start naming <ArrowRight className="size-4" />
-        </Link>
-      </div>
+        <HeroBackdrop />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-14 text-center md:pb-24 md:pt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:text-left">
+          <div>
+            <p className="mx-auto w-fit rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground lg:mx-0">A naming tool for new projects</p>
+            <h1 className="name-type mx-auto mt-5 max-w-3xl text-[clamp(2.6rem,6vw,4.75rem)] lg:mx-0 lg:text-[clamp(2.6rem,4.6vw,4.25rem)]">Breed names like ideas, not lists.</h1>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground lg:mx-0">
+              Start from a few names. Cross the ones you like, pass on the rest, and watch a family tree of names grow toward the one you keep.
+            </p>
+            <Link href="/auth/sign-up" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-medium text-primary-foreground shadow-card hover:bg-primary/90">
+              Start naming <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <HeroDemo />
+        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 md:px-6">
@@ -56,11 +59,6 @@ export default function Home() {
             <p className="mt-2 text-[15px] text-muted-foreground">{step.body}</p>
           </div>
         ))}
-      </section>
-
-      <section className="mx-auto max-w-4xl px-6 pb-20">
-        <h2 className="name-type mb-6 text-center text-3xl">See it in action</h2>
-        <DemoReel />
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-24">
