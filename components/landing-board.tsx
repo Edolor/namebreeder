@@ -2,57 +2,86 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LANDING_PARENTS, pairKey } from "@/lib/landing/parents";
 import { landingOffspring } from "@/lib/landing/pairs";
+import { canMix, landingPartners, nextPair, tryInstead } from "@/lib/landing/partners";
 import type { NameRow, Status } from "@/lib/types";
 import { ActivityPanel } from "./canvas/activity-panel";
 import { CanvasSurface } from "./canvas/canvas-surface";
 import { Toolbar } from "./canvas/toolbar";
 import { useActivity } from "./canvas/use-activity";
 import { useSavedLayout } from "./canvas/use-saved-layout";
+import { TryFullScreenButton } from "./landing/try-full-screen-button";
+import { TrySignupNudge } from "./landing/try-signup-nudge";
 import { TastePanel } from "./taste-panel";
 
 export const CARRY_KEY = "namebreeder:starred";
 
-// Long enough to see the batch hatch; the names themselves were bred ahead of time.
+// Long enough to see the batch hatch.
 const DEMO_HATCH_MS = 900;
+const NUDGE_AFTER_MIXES = 5;
 
 type LandingName = NameRow & { pair: string | null };
 
-function toRow(candidate: (typeof LANDING_PARENTS)[number], order: number, parents: [string, string] | null): LandingName {
+// The canvas groups a round by the first 19 characters of created_at, like a timestamp to the second.
+function toRow(candidate: (typeof LANDING_PARENTS)[number], batch: number, index: number, parents: [string, string] | null): LandingName {
   return {
     ...candidate, id: candidate.name, project_id: "landing", status: "new", origin: null, decided_at: null,
-    created_at: String(order).padStart(4, "0"), parent_a: parents?.[0] ?? null, parent_b: parents?.[1] ?? null,
+    created_at: `${String(batch).padStart(19, "0")}.${String(index).padStart(3, "0")}`, parent_a: parents?.[0] ?? null, parent_b: parents?.[1] ?? null,
     pair: parents ? pairKey(...parents) : null,
   };
 }
 
 export function LandingBoard() {
-  const [names, setNames] = useState(() => LANDING_PARENTS.map((parent, i) => toRow(parent, i, null)));
+  const [names, setNames] = useState(() => LANDING_PARENTS.map((parent, i) => toRow(parent, 0, i, null)));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [breeding, setBreeding] = useState<{ first: string | null } | null>(null);
   const [pendingPair, setPendingPair] = useState<[string, string] | null>(null);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
+  const [tried, setTried] = useState<string[]>([]);
+  const [fullScreen, setFullScreen] = useState(false);
+  const [nudging, setNudging] = useState(false);
+  const mixes = useRef(0);
   const activity = useActivity();
   const layout = useSavedLayout("landing");
+
+  useEffect(() => {
+    if (!fullScreen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFullScreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [fullScreen]);
 
   function breed(a: string, b: string) {
     setBreeding(null);
     if (a === b || pendingPair) return;
-    const finish = activity.start(`Breeding ${a} × ${b}`, [`Crossing what ${a} and ${b} mean and how they sound`, "Hatching new names"]);
     const offspring = landingOffspring(a, b);
-    if (!offspring) return finish({ ok: false, results: ["This pair was not bred for the demo. Try two of the first four, or sign up to breed anything."] });
+    if (!offspring) return activity.start(`${a} × ${b}`, [])({ ok: true, results: [tryInstead(a, b, tried)] });
+    if (offspring.every((child) => names.some((name) => name.name === child.name))) {
+      return activity.start(`${a} × ${b}`, [])({ ok: true, results: [`You already hatched these. ${nextPair(a, b, tried)}`] });
+    }
+    const finish = activity.start(`Breeding ${a} × ${b}`, [`Crossing what ${a} and ${b} mean and how they sound`, "Hatching new names"]);
     setPendingPair([a, b]);
     setTimeout(() => {
       setPendingPair(null);
       setNames((current) => {
         const fresh = offspring.filter((child) => !current.some((name) => name.name === child.name));
-        const rows = fresh.map((child, i) => toRow(child, current.length + i, [a, b]));
+        const rows = fresh.map((child, i) => toRow(child, current.length, i, [a, b]));
         setFreshIds(new Set(rows.map((row) => row.id)));
         return [...rows, ...current];
       });
-      finish({ ok: true, results: [`Hatched ${offspring.map((child) => child.name).join(", ")}`, "Bred in advance for this demo. Sign up and it breeds live."] });
+      setTried((current) => [...current, pairKey(a, b)]);
+      finish({ ok: true, results: [`Hatched ${offspring.map((child) => child.name).join(", ")}`, "Sign up to breed any two names live."] });
+      mixes.current += 1;
+      if (mixes.current === NUDGE_AFTER_MIXES) setNudging(true);
     }, DEMO_HATCH_MS);
   }
 
@@ -70,14 +99,21 @@ export function LandingBoard() {
   }
 
   const kept = names.filter((name) => name.status === "starred" && name.pair);
-  const hint = breeding ? (breeding.first ? `Now pick a name to cross with ${breeding.first}` : "Pick the first name to breed") : null;
+  const hint = breeding ? (breeding.first ? pickHint(breeding.first, tried) : "Pick the first name to breed") : null;
 
   return (
-    <div className="flex h-[620px] overflow-hidden rounded-3xl bg-card shadow-float">
+    <div
+      className={
+        fullScreen
+          ? "fixed inset-0 z-50 flex overflow-hidden bg-background"
+          : "flex h-[620px] overflow-hidden rounded-3xl bg-card shadow-float"
+      }
+    >
       <div className="relative min-w-0 flex-1">
         <CanvasSurface
           names={names}
-          wheelPans={false}
+          wheelPans={fullScreen}
+          canDrop={canMix}
           moved={layout.moved}
           selectedId={breeding?.first ?? selectedId}
           pendingPair={pendingPair}
@@ -106,6 +142,8 @@ export function LandingBoard() {
                 onKeep={() => selectedId && rate(selectedId, "starred")}
                 onPass={() => selectedId && rate(selectedId, "killed")}
               />
+              <TryFullScreenButton fullScreen={fullScreen} onToggle={() => setFullScreen(!fullScreen)} />
+              {nudging && <TrySignupNudge onDismiss={() => setNudging(false)} />}
             </>
           )}
         />
@@ -122,3 +160,10 @@ export function LandingBoard() {
     </div>
   );
 }
+
+function pickHint(first: string, tried: string[]): string {
+  const [one, two] = landingPartners(first, tried);
+  if (!one) return `Pick a name to mix with ${first}`;
+  return `Now pick ${two ? `${one} or ${two}` : one} to mix with ${first}`;
+}
+

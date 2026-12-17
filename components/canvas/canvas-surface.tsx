@@ -31,6 +31,8 @@ type Props = {
   overlay: (controls: CanvasControls) => React.ReactNode;
   /** On a page that scrolls, the wheel must keep scrolling the page; the canvas then pans by dragging. */
   wheelPans?: boolean;
+  /** Limits which cards a dragged card can be dropped on; the others dim while dragging. */
+  canDrop?: (dragId: string, targetId: string) => boolean;
 };
 
 type Drag = { id: string; grab: Point; current: Point; moved: boolean; target: string | null };
@@ -101,6 +103,7 @@ export function CanvasSurface(props: Props) {
   function nodeAt(point: Point, except: string): string | null {
     const hit = names.find((name) => {
       const at = positions[name.id];
+      if (props.canDrop && !props.canDrop(except, name.id)) return false;
       return name.id !== except && point.x >= at.x && point.x <= at.x + NODE_WIDTH && point.y >= at.y && point.y <= at.y + NODE_HEIGHT;
     });
     return hit?.id ?? null;
@@ -198,6 +201,7 @@ export function CanvasSurface(props: Props) {
             selected={selectedId === name.id}
             dropTarget={drag?.target === name.id}
             dragging={drag?.id === name.id && drag.moved}
+            dimmed={!!drag?.moved && !!props.canDrop && drag.id !== name.id && !props.canDrop(drag.id, name.id)}
             fresh={freshIds.has(name.id)}
             hatchDelay={[...freshIds].indexOf(name.id) * HATCH_STAGGER_MS}
             domain={props.domains?.[name.id]}
