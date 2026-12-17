@@ -44,7 +44,7 @@ export function Inspector(props: Props) {
   return (
     <aside
       onPointerDown={(e) => e.stopPropagation()}
-      className="flex h-full w-full flex-col overflow-y-auto bg-card md:w-[360px] md:shadow-[-1px_0_0_hsl(var(--border))]"
+      className="flex h-full w-full flex-col overflow-y-auto bg-card md:shadow-[-1px_0_0_hsl(var(--border))]"
     >
       {selected ? <NameDetails {...props} selected={selected} /> : <Overview {...props} />}
     </aside>

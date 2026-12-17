@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChevronsLeft, ChevronsRight, PanelRight } from "lucide-react";
 import type { NameRow, Rule } from "@/lib/types";
 import { ActivityPanel } from "./canvas/activity-panel";
 import { CanvasSurface } from "./canvas/canvas-surface";
@@ -14,6 +15,9 @@ import type { BestDomain, DomainResult } from "@/lib/domains/domains";
 
 const DOMAIN_BATCH = 12;
 
+type PanelSize = "normal" | "wide" | "closed";
+const PANEL_WIDTH: Record<PanelSize, string> = { normal: "md:w-[360px]", wide: "md:w-[480px]", closed: "md:hidden" };
+
 type Props = { projectId: string; initialNames: NameRow[]; initialRules: Rule[] };
 
 export function Board({ projectId, initialNames, initialRules }: Props) {
@@ -24,6 +28,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [breeding, setBreeding] = useState<{ first: string | null } | null>(null);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
+  const [panel, setPanel] = useState<PanelSize>("normal");
   const [best, setBest] = useState<Record<string, BestDomain>>({});
   const asked = useRef(new Set<string>());
   const [domains, setDomains] = useState<Record<string, { results: DomainResult[] | null; loading: boolean }>>({});
@@ -137,7 +142,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
       : null;
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="relative flex min-h-0 flex-1">
       <div className="relative min-w-0 flex-1">
         <CanvasSurface
           names={names}
@@ -168,7 +173,21 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
           )}
         />
       </div>
-      <div className={`${selected ? "fixed inset-x-0 bottom-0 z-50 max-h-[65vh] rounded-t-2xl shadow-float" : "hidden"} md:static md:block md:max-h-none md:rounded-none md:shadow-none`}>
+      {panel === "closed" && (
+        <button onClick={() => setPanel("normal")} className="absolute right-4 top-4 z-30 hidden items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm font-medium shadow-float hover:bg-secondary md:flex">
+          <PanelRight className="size-4" />
+          Show panel
+        </button>
+      )}
+      <div className={`${selected ? "fixed inset-x-0 bottom-0 z-50 max-h-[65vh] rounded-t-2xl shadow-float" : "hidden"} shrink-0 md:relative md:block md:max-h-none md:rounded-none md:shadow-none ${PANEL_WIDTH[panel]}`}>
+        <div className="absolute -left-11 top-3 z-30 hidden flex-col gap-1 md:flex">
+          <button onClick={() => setPanel(panel === "wide" ? "normal" : "wide")} aria-label={panel === "wide" ? "Make the panel narrower" : "Make the panel wider"} title={panel === "wide" ? "Narrower" : "Wider"} className="grid size-8 place-items-center rounded-lg bg-card text-muted-foreground shadow-card hover:text-foreground">
+            {panel === "wide" ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
+          </button>
+          <button onClick={() => setPanel("closed")} aria-label="Hide the panel" title="Hide panel" className="grid size-8 place-items-center rounded-lg bg-card text-muted-foreground shadow-card hover:text-foreground">
+            <PanelRight className="size-4" />
+          </button>
+        </div>
         <Inspector
           names={names}
           showGuide={!names.some((name) => name.parent_a)}
