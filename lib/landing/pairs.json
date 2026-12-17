@@ -173,17 +173,6 @@
   ],
   "Ember+Pixel": [
     {
-      "name": "Meaningful",
-      "story": "It pairs Ember’s glow of significance with Pixel’s tiny unit of digital meaning.",
-      "slot": "meaning",
-      "traits": [
-        "domain:light",
-        "domain:idea",
-        "feel:warm",
-        "form:real"
-      ]
-    },
-    {
       "name": "Flicker",
       "story": "It carries Ember’s wavering flame and Pixel’s playful flashes of light.",
       "slot": "sound",

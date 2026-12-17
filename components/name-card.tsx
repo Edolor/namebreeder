@@ -10,7 +10,7 @@ type Props = {
   isPairingSource: boolean;
   onStatus: (status: NameRow["status"]) => void;
   onBreedWith: () => void;
-  onCrown: () => void;
+  onCrown?: () => void;
   children?: React.ReactNode;
 };
 
@@ -42,7 +42,7 @@ export function NameCard({ name, parents, pairingWith, isPairingSource, onStatus
         <button className={wordButton} onClick={() => onStatus("killed")}>
           Kill
         </button>
-        {name.status === "starred" && (
+        {name.status === "starred" && onCrown && (
           <button className={wordButton} onClick={onCrown}>
             Crown
           </button>
