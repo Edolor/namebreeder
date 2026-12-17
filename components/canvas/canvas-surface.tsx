@@ -86,6 +86,8 @@ export function CanvasSurface(props: Props) {
     const element = frame.current;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
+      // Panels floating over the canvas, like the activity log, scroll themselves.
+      if (event.target instanceof Element && event.target.closest("[data-own-scroll]")) return;
       const zooming = event.ctrlKey || event.metaKey;
       if (!zooming && !wheelPans) return;
       event.preventDefault();
