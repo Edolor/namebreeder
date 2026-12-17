@@ -1,32 +1,49 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { DESCRIBE_FILM, FilmDescribe, type FilmProps } from "./landing/film-describe";
+import { FilmStage } from "./landing/film-engine";
+import { FilmKeep, KEEP_FILM } from "./landing/film-keep";
+import { FilmMix, MIX_FILM } from "./landing/film-mix";
 
-const DEMOS = [
-  { key: "start", title: "Describe it", caption: "One line in, eight names out.", alt: "Describing a project and getting eight names on the canvas", src: "/demos/start.gif" },
-  { key: "mix", title: "Mix two names", caption: "Drop one on another, four hatch.", alt: "Dragging one name onto another to breed four new names", src: "/demos/mix.gif" },
-  { key: "keep", title: "Keep what you like", caption: "Read where the name comes from.", alt: "Keeping a name and opening its real history", src: "/demos/keep.gif" },
+const DEMOS: { key: string; title: string; caption: string; alt: string; duration: number; Film: (props: FilmProps) => React.ReactNode }[] = [
+  { key: "start", title: "Describe it", caption: "One line in, eight names out.", alt: "Describing a project and getting eight names on the canvas", duration: DESCRIBE_FILM.duration, Film: FilmDescribe },
+  { key: "mix", title: "Mix two names", caption: "Drop one on another, four hatch.", alt: "Dragging one name onto another to breed four new names", duration: MIX_FILM.duration, Film: FilmMix },
+  { key: "keep", title: "Keep what you like", caption: "Read where the name comes from.", alt: "Keeping a name and opening its real history", duration: KEEP_FILM.duration, Film: FilmKeep },
 ];
 
-const ADVANCE_MS = 9000;
+function subscribeVisibility(change: () => void) {
+  document.addEventListener("visibilitychange", change);
+  return () => document.removeEventListener("visibilitychange", change);
+}
 
-/** One recording of the real app at a time, in a soft bezel, with tabs that fill up until the next one. */
+/**
+ * A short scripted film of the real app at a time, in a soft bezel, with tabs that fill up until the
+ * next one. Each film runs only while the page is visible and the hero is on screen.
+ */
 export function HeroDemo() {
   const [active, setActive] = useState(0);
+  const [onScreen, setOnScreen] = useState(false);
+  const frame = useRef<HTMLDivElement | null>(null);
+  const pageVisible = useSyncExternalStore(subscribeVisibility, () => document.visibilityState === "visible", () => false);
+  const playing = onScreen && pageVisible;
   const demo = DEMOS[active];
 
-  // Depending on `active` restarts the timer after a manual pick, so it never jumps right away.
   useEffect(() => {
-    const timer = window.setTimeout(() => setActive((i) => (i + 1) % DEMOS.length), ADVANCE_MS);
-    return () => window.clearTimeout(timer);
-  }, [active]);
+    const element = frame.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { threshold: 0.25 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const next = useCallback(() => setActive((i) => (i + 1) % DEMOS.length), []);
 
   return (
     <div>
-      <div className="rounded-[18px] bg-card/70 p-1.5 shadow-float md:rounded-[28px] md:p-2.5">
-        <div className="overflow-hidden rounded-[13px] bg-background md:rounded-[20px]">
-          <Image key={demo.key} src={demo.src} alt={demo.alt} width={1493} height={812} unoptimized priority className="h-auto w-full" />
+      <div ref={frame} className="rounded-[18px] bg-card/70 p-1.5 shadow-float md:rounded-[28px] md:p-2.5">
+        <div role="img" aria-label={demo.alt} className="overflow-hidden rounded-[13px] bg-background md:rounded-[20px]">
+          <FilmStage>{(scale) => <demo.Film key={demo.key} playing={playing} onDone={next} boost={Math.min(2, Math.max(1, 0.6 / scale))} />}</FilmStage>
         </div>
       </div>
       <div className="mx-auto mt-6 grid max-w-4xl grid-cols-3 gap-1.5 md:mt-8 md:gap-3">
@@ -44,7 +61,13 @@ export function HeroDemo() {
               <span className={`text-[13px] font-medium leading-tight md:text-[15px] ${on ? "text-foreground" : "text-muted-foreground"}`}>{item.title}</span>
               <span className="hidden text-sm text-muted-foreground md:block">{item.caption}</span>
               <span className="mt-2 h-0.5 overflow-hidden rounded-full bg-secondary">
-                {on && <span key={active} className="animate-demo-progress block h-full bg-accent-foreground" style={{ animationDuration: `${ADVANCE_MS}ms` }} />}
+                {on && (
+                  <span
+                    key={active}
+                    className="animate-demo-progress block h-full bg-accent-foreground"
+                    style={{ animationDuration: `${item.duration}ms`, animationPlayState: playing ? "running" : "paused" }}
+                  />
+                )}
               </span>
             </button>
           );
