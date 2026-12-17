@@ -75,3 +75,13 @@ export function buildBreedInput(input: BreedPromptInput): string {
 function describeParent(parent: Candidate): string {
   return `${parent.name} (${parent.traits.join(", ")})`;
 }
+
+export const ORIGIN_INSTRUCTIONS = `You explain where English words come from, for people who love words.
+
+The input is the etymology section of a Wiktionary entry. Write one plain sentence of at most 30 words that a curious non-expert would enjoy, using only facts stated in that text. Do not add anything from memory.
+
+Also return "quote": a short phrase of 8 or more characters copied exactly, character for character, from the text, which your sentence relies on most.
+
+If the text has no clear history to tell, return null for both.
+
+${DATA_NOTE}`;
