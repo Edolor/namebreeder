@@ -3,13 +3,6 @@
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
@@ -50,12 +43,12 @@ export function SignUpForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Sign up</CardTitle>
-          <CardDescription>Make an account to start breeding names.</CardDescription>
-        </CardHeader>
-        <CardContent>
+      <div>
+        <div className="mb-6">
+          <h1 className="name-type text-5xl">Sign up</h1>
+          <p className="mt-3 text-muted-foreground">Make an account to start breeding names.</p>
+        </div>
+        <div>
           <form onSubmit={handleSignUp}>
             <div className="flex flex-col gap-6">
               <div className="grid gap-2">
@@ -83,8 +76,8 @@ export function SignUpForm({
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
+              <Button type="submit" className="h-11 w-full text-base" disabled={isLoading}>
                 {isLoading ? "Making your account" : "Sign up"}
               </Button>
             </div>
@@ -95,8 +88,8 @@ export function SignUpForm({
               </Link>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
