@@ -34,7 +34,7 @@ export function DemoReel() {
         ))}
       </div>
       <div className="overflow-hidden rounded-2xl bg-card shadow-float">
-        <Image key={demo.key} src={demo.src} alt={`${demo.title}: ${demo.body}`} width={960} height={522} unoptimized className="h-auto w-full" />
+        <Image key={demo.key} src={demo.src} alt={`${demo.title}: ${demo.body}`} width={1493} height={812} unoptimized className="h-auto w-full" />
       </div>
     </div>
   );
