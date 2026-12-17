@@ -14,7 +14,7 @@ watch their taste appear, and read the real, sourced history of the words they k
 - `lib/names/`, `lib/taste/`: pure rules, tested beside each file
 - `lib/ai/`: server-only AI calls, schemas and prompts
 - `lib/origin/`: Wiktionary and Wikipedia lookups and checks
-- `supabase/schema.sql`: tables and row-level security
+- `supabase/migrations/`: tables and row-level security (`npx supabase db push`)
 
 ## Code standards
 - One job per file, under about 150 lines.
