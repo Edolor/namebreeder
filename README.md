@@ -31,6 +31,8 @@ Namebreeder is for anyone starting a business or side project who hates every na
 
 ## How it decides
 
+More detail on the canvas, the domain checks and the data model is in [docs/how-it-works.md](docs/how-it-works.md).
+
 Plain TypeScript decides everything that can be counted or checked, and every rule has a unit test beside it:
 
 - `lib/names/`: whether a name is valid, too close to one you already have (including names you killed), or breaks a rule such as a syllable limit.
@@ -58,7 +60,3 @@ Before pushing: `npm test -- --run && npx tsc --noEmit && npm run lint && npm ru
 ## Sources
 
 Word histories come from English Wiktionary and pictures from Wikimedia Commons via Wikipedia, under CC BY-SA 4.0 or the licence shown with each picture. Each is credited and linked where it appears.
-
-## A note on how this was made
-
-The accounts (Supabase, OpenAI, Vercel) were set up before the two hours started. All of the code was written within the two hours, with help from AI coding tools. The landing page's example names were generated in advance by `scripts/breed-pairs.ts` and saved in `lib/landing/pairs.json`, so the front page makes no AI calls.
