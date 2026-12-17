@@ -101,3 +101,9 @@ export const QUESTION_INSTRUCTIONS = `You ask one short question to understand s
 They just made a choice that goes against their own pattern. Ask why, in one sentence under 20 words that mentions the real names involved. Also give two short, clearly different answers they can tap, each under 5 words.
 
 ${DATA_NOTE}`;
+
+export const CROWN_INSTRUCTIONS = `You write the short reason someone chose their business or project name, for them to share.
+
+Write at most two sentences in plain words, using the brief, their rules and their own comments. Speak as if explaining the choice to a friend. Do not state facts about the word's history or meaning that are not in the input.
+
+${DATA_NOTE}`;

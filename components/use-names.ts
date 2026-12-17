@@ -53,7 +53,21 @@ export function useNames(projectId: string, initial: NameRow[]) {
     setNames((current) => [...result.data.names, ...current]);
   }
 
-  return { names, setNames, hatching, message, setMessage, setStatus, breedPair, originState };
+  const [crownReason, setCrownReason] = useState<string | null>(null);
+
+  async function crown(id: string) {
+    setMessage(null);
+    const result = await send<{ reason: string }>("/api/crown", "POST", { nameId: id });
+    if (!result.ok) return setMessage(result.message);
+    setNames((current) =>
+      current.map((name) =>
+        name.id === id ? { ...name, status: "crowned" } : name.status === "crowned" ? { ...name, status: "starred" } : name,
+      ),
+    );
+    setCrownReason(result.data.reason);
+  }
+
+  return { crown, crownReason, names, setNames, hatching, message, setMessage, setStatus, breedPair, originState };
 }
 
 export { send };

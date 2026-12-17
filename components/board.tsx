@@ -4,6 +4,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { KeyboardSensor, PointerActivationConstraints, PointerSensor } from "@dnd-kit/dom";
 import { useState } from "react";
 import type { NameRow, Rule } from "@/lib/types";
+import { CrownBanner } from "./crown-banner";
 import { FeedbackPanel } from "./feedback-panel";
 import { SayWhy } from "./say-why";
 import { useFeedback } from "./use-feedback";
@@ -26,7 +27,7 @@ const sensors = [
 type Props = { projectId: string; initialNames: NameRow[]; initialRules: Rule[] };
 
 export function Board({ projectId, initialNames, initialRules }: Props) {
-  const { names, hatching, message, setStatus, breedPair, originState } = useNames(projectId, initialNames);
+  const { names, hatching, message, setStatus, breedPair, originState, crown, crownReason } = useNames(projectId, initialNames);
   const feedback = useFeedback(projectId, initialRules);
   const [openSayWhy, setOpenSayWhy] = useState<string | null>(null);
   const [pairingId, setPairingId] = useState<string | null>(null);
@@ -36,6 +37,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
   const killed = names.filter((name) => name.status === "killed");
   const hatched = alive.filter((name) => name.slot !== "seed").slice(0, HATCH_COUNT);
   const rest = alive.filter((name) => !hatched.includes(name));
+  const winner = names.find((name) => name.status === "crowned");
   const pairingName = pairingId ? (byId.get(pairingId) ?? null) : null;
 
   function pressBreedWith(id: string) {
@@ -56,6 +58,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
         if (result?.conflict) feedback.ask(name.id, result.conflict);
       }}
       onBreedWith={() => pressBreedWith(name.id)}
+      onCrown={() => crown(name.id)}
     >
       {(name.status === "starred" || name.status === "crowned") && (
         <OriginView
@@ -89,6 +92,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
         }}
       >
         <div className="flex min-w-0 flex-col gap-8">
+          {winner && <CrownBanner name={winner} reason={crownReason ?? winner.story} />}
           <p className="text-muted-foreground">Drag one name onto another to breed them, or use Breed with.</p>
           {message && <p className="rounded border border-foreground bg-card p-4 font-semibold">{message}</p>}
           {(hatching || hatched.length > 0) && (

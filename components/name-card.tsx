@@ -10,12 +10,13 @@ type Props = {
   isPairingSource: boolean;
   onStatus: (status: NameRow["status"]) => void;
   onBreedWith: () => void;
+  onCrown: () => void;
   children?: React.ReactNode;
 };
 
 const wordButton = "font-semibold underline-offset-4 hover:underline disabled:opacity-40";
 
-export function NameCard({ name, parents, pairingWith, isPairingSource, onStatus, onBreedWith, children }: Props) {
+export function NameCard({ name, parents, pairingWith, isPairingSource, onStatus, onBreedWith, onCrown, children }: Props) {
   const drag = useDraggable({ id: name.id });
   const drop = useDroppable({ id: `${name.id}:drop` });
   const starred = name.status === "starred" || name.status === "crowned";
@@ -41,6 +42,11 @@ export function NameCard({ name, parents, pairingWith, isPairingSource, onStatus
         <button className={wordButton} onClick={() => onStatus("killed")}>
           Kill
         </button>
+        {name.status === "starred" && (
+          <button className={wordButton} onClick={onCrown}>
+            Crown
+          </button>
+        )}
         <button className={wordButton} onClick={onBreedWith}>
           {isPairingSource ? "Cancel" : pairingWith ? `Breed with ${pairingWith}` : "Breed with"}
         </button>
