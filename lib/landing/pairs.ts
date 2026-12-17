@@ -9,3 +9,15 @@ export const LANDING_PAIRS = saved as Record<string, Candidate[]>;
 export function landingOffspring(a: string, b: string): Candidate[] | null {
   return LANDING_PAIRS[pairKey(a, b)] ?? null;
 }
+
+export type StarterKey = { pair: string; name: string };
+
+/** Looks starred landing names up in the saved pairs, so nothing a browser invents reaches a project. */
+export function resolveStarterKeys(keys: StarterKey[]): Candidate[] {
+  const found: Candidate[] = [];
+  for (const key of keys) {
+    const match = LANDING_PAIRS[key.pair]?.find((candidate) => candidate.name === key.name);
+    if (match && !found.includes(match)) found.push(match);
+  }
+  return found;
+}

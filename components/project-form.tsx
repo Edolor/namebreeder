@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import type { StarterKey } from "@/lib/landing/pairs";
+import { CARRY_KEY } from "./landing-board";
 import { send } from "./use-names";
 
 const EXAMPLES = [
@@ -15,17 +17,26 @@ export function ProjectForm() {
   const [brief, setBrief] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [bringThem, setBringThem] = useState(true);
+  const saved = useSyncExternalStore(
+    () => () => {},
+    () => localStorage.getItem(CARRY_KEY) ?? "[]",
+    () => "[]",
+  );
+  const carried = useMemo(() => readCarried(saved), [saved]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (saving) return;
     setSaving(true);
     setMessage(null);
-    const result = await send<{ projectId: string }>("/api/projects", "POST", { brief });
+    const starterKeys = bringThem ? carried : [];
+    const result = await send<{ projectId: string }>("/api/projects", "POST", { brief, starterKeys });
     if (!result.ok) {
       setSaving(false);
       return setMessage(result.message);
     }
+    localStorage.removeItem(CARRY_KEY);
     router.push(`/projects/${result.data.projectId}`);
   }
 
@@ -53,10 +64,28 @@ export function ProjectForm() {
           </button>
         ))}
       </div>
+      {carried.length > 0 && (
+        <label className="flex items-center gap-3 rounded border border-foreground bg-card p-4">
+          <input type="checkbox" checked={bringThem} onChange={(event) => setBringThem(event.target.checked)} className="size-5 accent-[#FF4B33]" />
+          <span>
+            Bring <span className="font-semibold">{carried.map((key) => key.name).join(" and ")}</span> from the front page into this
+            project?
+          </span>
+        </label>
+      )}
       {message && <p className="font-semibold">{message}</p>}
       <button type="submit" disabled={saving} className="self-start rounded bg-primary px-6 py-3 text-lg font-semibold disabled:opacity-60">
         {saving ? "Finding eight names to start with" : "Start naming"}
       </button>
     </form>
   );
+}
+
+function readCarried(saved: string): StarterKey[] {
+  try {
+    const parsed: unknown = JSON.parse(saved);
+    return Array.isArray(parsed) ? (parsed as StarterKey[]).slice(0, 8) : [];
+  } catch {
+    return [];
+  }
 }

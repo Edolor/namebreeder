@@ -67,7 +67,7 @@ export function useNames(projectId: string, initial: NameRow[]) {
     setCrownReason(result.data.reason);
   }
 
-  return { crown, crownReason, names, setNames, hatching, message, setMessage, setStatus, breedPair, originState };
+  return { loadOrigin, crown, crownReason, names, setNames, hatching, message, setMessage, setStatus, breedPair, originState };
 }
 
 export { send };

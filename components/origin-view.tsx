@@ -4,14 +4,19 @@ import type { Origin } from "@/lib/types";
 
 const linkStyle = "font-semibold underline underline-offset-4";
 
-type Props = { name: string; story: string; origin: Origin | null; loading: boolean; message: string | null };
+type Props = { name: string; story: string; origin: Origin | null; loading: boolean; message: string | null; onLoad: () => void };
 
-export function OriginView({ name, story, origin, loading, message }: Props) {
+export function OriginView({ name, story, origin, loading, message, onLoad }: Props) {
   return (
     <div className="mt-2 flex flex-col gap-4 border-t border-foreground pt-4 text-base animate-in fade-in duration-200">
       <section>
         <h4 className="text-sm font-semibold">Where it&apos;s from</h4>
         {loading && <p className="mt-1">Looking it up.</p>}
+        {!origin && !loading && (
+          <button className="mt-1 font-semibold underline underline-offset-4" onClick={onLoad}>
+            {message ? "Try again" : "Look it up"}
+          </button>
+        )}
         {message && <p className="mt-1">{message}</p>}
         {origin && !origin.found && <p className="mt-1">No recorded history. This one starts with you.</p>}
         {origin?.found && (

@@ -27,7 +27,7 @@ const sensors = [
 type Props = { projectId: string; initialNames: NameRow[]; initialRules: Rule[] };
 
 export function Board({ projectId, initialNames, initialRules }: Props) {
-  const { names, hatching, message, setStatus, breedPair, originState, crown, crownReason } = useNames(projectId, initialNames);
+  const { names, hatching, message, setStatus, breedPair, originState, crown, crownReason, loadOrigin } = useNames(projectId, initialNames);
   const feedback = useFeedback(projectId, initialRules);
   const [openSayWhy, setOpenSayWhy] = useState<string | null>(null);
   const [pairingId, setPairingId] = useState<string | null>(null);
@@ -67,6 +67,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
           origin={name.origin}
           loading={originState[name.id]?.loading ?? false}
           message={originState[name.id]?.message ?? null}
+          onLoad={() => loadOrigin(name.id)}
         />
       )}
       {openSayWhy === name.id ? (
