@@ -17,8 +17,8 @@ export function LineageLines({ families }: { families: Family[] }) {
         const top = Math.min(...family.children.map((child) => child.y));
         const xs = family.children.map((child) => child.x + NODE_WIDTH / 2);
         const join = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: top - JOIN_ABOVE_CHILDREN };
-        const stroke = family.highlighted ? "hsl(246 96% 68%)" : "hsl(240 6% 76%)";
-        const width = family.highlighted ? 2.5 : 1.5;
+        const stroke = family.highlighted ? "hsl(246 96% 68%)" : "hsl(246 60% 80%)";
+        const width = family.highlighted ? 2.5 : 1.75;
         return (
           <g key={family.id} className="transition-[stroke] duration-200">
             {family.parents.map((parent, i) => (

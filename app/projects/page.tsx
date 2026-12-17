@@ -22,7 +22,7 @@ export default async function ProjectsPage() {
 
   return (
     <main className="flex min-h-svh flex-col">
-      <TopBar projects={list} />
+      <TopBar projects={list} email={String(data.claims.email ?? "")} />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-14 px-6 py-14">
       <ProjectForm />
       <section>

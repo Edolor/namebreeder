@@ -18,6 +18,9 @@ export function useViewport() {
   // Set once the person pans or zooms; from then on automatic framing leaves their view alone.
   const moved = useRef(false);
   const isMoved = useCallback(() => moved.current, []);
+  const hold = useCallback(() => {
+    moved.current = true;
+  }, []);
 
   const setView = useCallback((next: Viewport | ((current: Viewport) => Viewport)) => {
     moved.current = true;
@@ -54,5 +57,5 @@ export function useViewport() {
     [view],
   );
 
-  return { view, setView, frame, zoomAt, fitTo, toCanvas, isMoved };
+  return { view, setView, frame, zoomAt, fitTo, toCanvas, isMoved, hold };
 }

@@ -10,11 +10,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Logo } from "./logo";
-import { LogoutButton } from "./logout-button";
+import { ProfileMenu } from "./profile-menu";
 
-type Props = { projects: { id: string; title: string }[]; currentTitle?: string; brief?: string };
+type Props = { projects: { id: string; title: string }[]; email: string; currentTitle?: string; brief?: string };
 
-export function TopBar({ projects, currentTitle, brief }: Props) {
+export function TopBar({ projects, email, currentTitle, brief }: Props) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 bg-card px-4 shadow-[0_1px_0_hsl(var(--border))]">
       <Logo href="/projects" />
@@ -44,7 +44,7 @@ export function TopBar({ projects, currentTitle, brief }: Props) {
       )}
       {brief && <p className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground lg:block">Naming: {brief}</p>}
       <div className="ml-auto">
-        <LogoutButton />
+        <ProfileMenu email={email} />
       </div>
     </header>
   );

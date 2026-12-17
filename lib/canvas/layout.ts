@@ -72,3 +72,23 @@ function batchKey(name: LayoutInput): string | null {
   if (!name.parent_a || !name.parent_b) return null;
   return `${name.parent_a}|${name.parent_b}|${name.created_at.slice(0, 19)}`;
 }
+
+const SEARCH_STEP = 24;
+const SEARCH_RINGS = 40;
+
+/** The closest spot to `point` where a card covers no other card, searched in widening rings. */
+export function nearestFree(point: Point, others: Point[]): Point {
+  const clear = (p: Point) => others.every((o) => Math.abs(o.x - p.x) >= NODE_WIDTH + 8 || Math.abs(o.y - p.y) >= NODE_HEIGHT + 8);
+  if (clear(point)) return point;
+  for (let ring = 1; ring <= SEARCH_RINGS; ring++) {
+    const r = ring * SEARCH_STEP;
+    const candidates: Point[] = [];
+    for (let i = -ring; i <= ring; i++) {
+      candidates.push({ x: point.x + i * SEARCH_STEP, y: point.y - r }, { x: point.x + i * SEARCH_STEP, y: point.y + r });
+      candidates.push({ x: point.x - r, y: point.y + i * SEARCH_STEP }, { x: point.x + r, y: point.y + i * SEARCH_STEP });
+    }
+    const free = candidates.filter(clear).sort((a, b) => Math.hypot(a.x - point.x, a.y - point.y) - Math.hypot(b.x - point.x, b.y - point.y));
+    if (free.length) return free[0];
+  }
+  return point;
+}

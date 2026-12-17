@@ -1,9 +1,9 @@
 "use client";
 
 const STEPS = [
-  { title: "Drag one name onto another", body: "Or press Breed, then pick two. Their meanings and sounds get crossed." },
+  { title: "Drag one name onto another", body: "Or use the mix button on two names. Their meanings and sounds get combined." },
   { title: "Four new names hatch", body: "Each is linked to its parents, so you can see where it came from." },
-  { title: "Keep or pass", body: "Your taste builds up, and every new batch learns from it." },
+  { title: "Keep what you like", body: "Your taste builds up, and every new batch learns from it." },
 ];
 
 export function Guide() {

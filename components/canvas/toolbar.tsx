@@ -1,6 +1,7 @@
 "use client";
 
-import { GitMerge, Maximize, Minus, MousePointer2, Plus, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Maximize, Minus, MousePointer2, Plus, ThumbsDown, ThumbsUp } from "lucide-react";
+import { MixIcon } from "./mix-icon";
 import type { CanvasControls } from "./canvas-surface";
 
 type Props = {
@@ -25,7 +26,7 @@ export function Toolbar({ controls, breeding, hint, canRate, onSelectMode, onBre
           <MousePointer2 className="size-[18px]" />
         </button>
         <button onClick={onBreedMode} title="Mix two names (B)" aria-label="Mix two names" className={`${tool} ${breeding ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}>
-          <GitMerge className="size-[18px]" />
+          <MixIcon className="size-[18px]" />
         </button>
         <span className="mx-1 h-6 w-px bg-border" />
         <button onClick={onKeep} disabled={!canRate} title="Keep it (K)" aria-label="Keep selected name" className={`${tool} hover:bg-secondary`}>

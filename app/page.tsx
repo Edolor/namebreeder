@@ -1,12 +1,13 @@
-import { ArrowRight, BookOpen, GitMerge, ThumbsUp } from "lucide-react";
+import { ArrowRight, BookOpen, ThumbsUp } from "lucide-react";
 import Link from "next/link";
+import { MixIcon } from "@/components/canvas/mix-icon";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import { LandingBoard } from "@/components/landing-board";
 import { Logo } from "@/components/logo";
 
 const STEPS = [
-  { icon: GitMerge, title: "Breed two names", body: "Drag one onto another. Their meanings and sounds are crossed into four new names, linked to their parents." },
-  { icon: ThumbsUp, title: "Keep or pass", body: "Each choice teaches it your taste. Say why in your own words and it becomes a rule every batch follows." },
+  { icon: MixIcon, title: "Mix two names", body: "Drag one onto another. Their meanings and sounds are crossed into four new names, linked to their parents." },
+  { icon: ThumbsUp, title: "Keep what you like", body: "Each choice teaches it your taste. Say why in your own words and it becomes a rule every batch follows." },
   { icon: BookOpen, title: "Know where it comes from", body: "Keep a name and its real history opens beside it, sourced from Wiktionary, with a picture when one fits." },
 ];
 

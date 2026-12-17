@@ -1,15 +1,16 @@
 "use client";
 
-import { Crown, GitMerge, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Crown, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import { MixIcon } from "./mix-icon";
 import { NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/canvas/layout";
 import type { NameRow } from "@/lib/types";
 
-const SLOT_LABELS: Record<NameRow["slot"], string> = {
-  seed: "Starting name",
-  meaning: "Meaning",
-  sound: "Sound",
-  wildcard: "Wildcard",
-  outlier: "Against your taste",
+const SLOT_LABELS: Record<NameRow["slot"], { label: string; explain: string }> = {
+  seed: { label: "Starting name", explain: "One of the names this project started with." },
+  meaning: { label: "Close in meaning", explain: "Built from what both parents mean." },
+  sound: { label: "Close in sound", explain: "Built from how both parents sound." },
+  wildcard: { label: "A bold leap", explain: "A freer take on both parents, to widen your options." },
+  outlier: { label: "Tests your taste", explain: "Deliberately unlike what you usually keep, to check your taste is right." },
 };
 
 type Props = {
@@ -47,7 +48,7 @@ export function NameNode({ name, at, selected, dropTarget, dragging, fresh, onPo
         } ${dropTarget ? "scale-105" : ""} ${killed ? "opacity-45 grayscale" : ""} transition-[box-shadow,transform,opacity] duration-200`}
       >
         <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-          <span>{dropTarget ? "Drop to breed" : SLOT_LABELS[name.slot]}</span>
+          <span title={SLOT_LABELS[name.slot].explain} className="cursor-help">{dropTarget ? "Drop to mix" : SLOT_LABELS[name.slot].label}</span>
           {name.status === "crowned" ? (
             <Crown className="size-4 text-primary" aria-label="Final name" />
           ) : kept ? (
@@ -64,7 +65,7 @@ export function NameNode({ name, at, selected, dropTarget, dragging, fresh, onPo
             <ThumbsDown className="size-4" />
           </button>
           <button className={`${iconButton} ml-auto`} onClick={onBreedWith} title="Mix with another name (B)" aria-label={`Breed ${name.name} with another name`}>
-            <GitMerge className="size-4" />
+            <MixIcon />
           </button>
         </div>
       </div>

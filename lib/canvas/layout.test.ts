@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutNames, NODE_HEIGHT, NODE_WIDTH, type LayoutInput } from "./layout";
+import { layoutNames, nearestFree, NODE_HEIGHT, NODE_WIDTH, type LayoutInput } from "./layout";
 
 let clock = 0;
 const node = (id: string, parents: [string, string] | null = null, at?: string): LayoutInput => ({
@@ -61,5 +61,18 @@ describe("layoutNames", () => {
   it("honours positions the person dragged a name to", () => {
     const positions = layoutNames([node("a"), node("b")], { a: { x: 900, y: 40 } });
     expect(positions.a).toEqual({ x: 900, y: 40 });
+  });
+});
+
+describe("nearestFree", () => {
+  it("keeps a spot that overlaps nothing", () => {
+    expect(nearestFree({ x: 1000, y: 1000 }, [{ x: 0, y: 0 }])).toEqual({ x: 1000, y: 1000 });
+  });
+
+  it("slides a card off one it would cover", () => {
+    const other = { x: 0, y: 0 };
+    const spot = nearestFree({ x: 40, y: 20 }, [other]);
+    expect(overlaps(spot, other)).toBe(false);
+    expect(Math.hypot(spot.x - 40, spot.y - 20)).toBeLessThan(NODE_WIDTH + 60);
   });
 });

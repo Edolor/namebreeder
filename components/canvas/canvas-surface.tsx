@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { layoutNames, NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/canvas/layout";
+import { layoutNames, nearestFree, NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/canvas/layout";
 import type { NameRow } from "@/lib/types";
 import { LineageLines } from "./lineage-lines";
 import { GhostNode, NameNode } from "./name-node";
@@ -32,7 +32,7 @@ type Drag = { id: string; grab: Point; current: Point; moved: boolean; target: s
 
 export function CanvasSurface(props: Props) {
   const { names, moved, selectedId, pendingPair, freshIds, wheelPans = true } = props;
-  const { view, setView, frame, zoomAt, fitTo, toCanvas, isMoved } = useViewport();
+  const { view, setView, frame, zoomAt, fitTo, toCanvas, isMoved, hold } = useViewport();
   const [drag, setDrag] = useState<Drag | null>(null);
   const pan = useRef<{ client: Point; view: typeof view; moved: boolean } | null>(null);
 
@@ -100,8 +100,10 @@ export function CanvasSurface(props: Props) {
     return hit?.id ?? null;
   }
 
+  // Once the person presses on the board, automatic framing stops so nothing slides under the cursor.
   function startNodeDrag(event: React.PointerEvent, id: string) {
     event.stopPropagation();
+    hold();
     frame.current?.setPointerCapture(event.pointerId);
     const point = toCanvas(event.clientX, event.clientY);
     const at = positions[id];
@@ -109,6 +111,7 @@ export function CanvasSurface(props: Props) {
   }
 
   function startPan(event: React.PointerEvent) {
+    hold();
     frame.current?.setPointerCapture(event.pointerId);
     pan.current = { client: { x: event.clientX, y: event.clientY }, view, moved: false };
   }
@@ -133,7 +136,7 @@ export function CanvasSurface(props: Props) {
       const target = drag.moved ? nodeAt(toCanvas(event.clientX, event.clientY), drag.id) : null;
       if (!drag.moved) props.onSelect(drag.id);
       else if (target) props.onBreed(drag.id, target);
-      else props.onMove(drag.id, drag.current);
+      else props.onMove(drag.id, nearestFree(drag.current, names.filter((name) => name.id !== drag.id).map((name) => positions[name.id])));
       setDrag(null);
     } else if (pan.current) {
       if (!pan.current.moved) props.onSelect(null);

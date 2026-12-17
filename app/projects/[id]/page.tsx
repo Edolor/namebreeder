@@ -21,7 +21,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="flex h-svh flex-col overflow-hidden">
-      <TopBar projects={projects.data ?? []} currentTitle={project.data.title} brief={project.data.brief} />
+      <TopBar projects={projects.data ?? []} email={String(data.claims.email ?? "")} currentTitle={project.data.title} brief={project.data.brief} />
       <Board projectId={project.data.id} initialNames={names.data ?? []} initialRules={rules.data ?? []} />
     </main>
   );

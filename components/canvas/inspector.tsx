@@ -1,6 +1,7 @@
 "use client";
 
-import { Crown, GitMerge, MousePointerClick, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { Crown, MousePointerClick, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { MixIcon } from "./mix-icon";
 import type { NameRow, Rule } from "@/lib/types";
 import { CrownBanner } from "../crown-banner";
 import { FeedbackPanel } from "../feedback-panel";
@@ -72,7 +73,7 @@ function NameDetails({ selected, parents, origin, onClose, onRate, onCrown, onBr
       </p>
       <div className="flex gap-2">
         <button onClick={onBreedWith} className={`${action} bg-secondary hover:bg-accent`}>
-          <GitMerge className="size-4" /> Mix with another
+          <MixIcon /> Mix with another
         </button>
         {kept && (
           <button onClick={onCrown} disabled={selected.status === "crowned"} className={`${action} bg-secondary hover:bg-accent disabled:opacity-60`}>
