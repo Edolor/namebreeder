@@ -22,9 +22,9 @@ export function LineageLines({ families, cards }: { families: Family[]; cards: P
               ...family.parents.map((parent) => parentPath(parent, join, cards.filter((card) => card !== parent))),
               ...family.children.map((child) => curve(join, { x: child.x + NODE_WIDTH / 2, y: child.y })),
             ].map((d, i) => (
-              <path key={i} d={d} fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" pathLength={1} className="animate-draw" />
+              <path key={i} d={d} fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" pathLength={1} className="animate-draw glide-shape" />
             ))}
-            <circle cx={join.x} cy={join.y} r={11} fill="hsl(var(--card))" stroke={stroke} strokeWidth={width} />
+            <circle className="glide-shape" cx={join.x} cy={join.y} r={11} fill="hsl(var(--card))" stroke={stroke} strokeWidth={width} />
             <text x={join.x} y={join.y + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill={family.highlighted ? "hsl(var(--foreground))" : "hsl(240 5% 44%)"}>
               ×
             </text>

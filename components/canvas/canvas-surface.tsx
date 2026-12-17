@@ -11,6 +11,7 @@ import { useViewport } from "./use-viewport";
 
 const DRAG_THRESHOLD = 5;
 const HATCH_COUNT = 4;
+const HATCH_STAGGER_MS = 90;
 
 export type CanvasControls = { zoomIn: () => void; zoomOut: () => void; fit: () => void; scale: number };
 
@@ -36,7 +37,7 @@ type Drag = { id: string; grab: Point; current: Point; moved: boolean; target: s
 
 export function CanvasSurface(props: Props) {
   const { names, moved, selectedId, pendingPair, freshIds, wheelPans = true } = props;
-  const { view, setView, frame, zoomAt, fitTo, toCanvas, isMoved, hold } = useViewport();
+  const { view, gliding, setView, frame, zoomAt, fitTo, toCanvas, isMoved, hold } = useViewport();
   const [drag, setDrag] = useState<Drag | null>(null);
   const pan = useRef<{ client: Point; view: typeof view; moved: boolean } | null>(null);
 
@@ -179,9 +180,9 @@ export function CanvasSurface(props: Props) {
       className="canvas-dots relative h-full w-full cursor-default touch-none overflow-hidden"
       style={{ backgroundSize: `${22 * view.scale}px ${22 * view.scale}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
     >
-      <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
+      <div className={`absolute left-0 top-0 origin-top-left ${gliding ? "glide" : ""}`} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
         {frames.map((frame) => (
-          <div key={frame.label} className="pointer-events-none absolute rounded-2xl bg-foreground/[0.035]" style={{ left: frame.x, top: frame.y, width: frame.width, height: frame.height }}>
+          <div key={frame.label} className="glide-shape pointer-events-none absolute rounded-2xl bg-foreground/[0.035]" style={{ left: frame.x, top: frame.y, width: frame.width, height: frame.height }}>
             <span className="absolute left-3.5 top-1.5 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">{frame.label}</span>
           </div>
         ))}
@@ -195,6 +196,7 @@ export function CanvasSurface(props: Props) {
             dropTarget={drag?.target === name.id}
             dragging={drag?.id === name.id && drag.moved}
             fresh={freshIds.has(name.id)}
+            hatchDelay={[...freshIds].indexOf(name.id) * HATCH_STAGGER_MS}
             domain={props.domains?.[name.id]}
             showDomain={!!props.domains}
             onPointerDown={(event) => startNodeDrag(event, name.id)}

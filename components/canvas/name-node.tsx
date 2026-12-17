@@ -21,6 +21,8 @@ type Props = {
   dropTarget: boolean;
   dragging: boolean;
   fresh: boolean;
+  /** Delay before a fresh card hatches, so a batch grows out one card at a time. */
+  hatchDelay?: number;
   domain: BestDomain | undefined;
   showDomain: boolean;
   onPointerDown: (event: React.PointerEvent) => void;
@@ -31,7 +33,7 @@ type Props = {
 const iconButton =
   "grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
 
-export function NameNode({ name, at, selected, dropTarget, dragging, fresh, domain, showDomain, onPointerDown, onRate, onBreedWith }: Props) {
+export function NameNode({ name, at, selected, dropTarget, dragging, fresh, hatchDelay = 0, domain, showDomain, onPointerDown, onRate, onBreedWith }: Props) {
   const kept = name.status === "starred" || name.status === "crowned";
   const killed = name.status === "killed";
   const ring = dropTarget ? "ring-4 ring-primary" : selected ? "ring-2 ring-primary" : kept ? "ring-2 ring-primary/40" : "";
@@ -42,13 +44,14 @@ export function NameNode({ name, at, selected, dropTarget, dragging, fresh, doma
       onPointerDown={onPointerDown}
       style={{ transform: `translate(${at.x}px, ${at.y}px)`, width: NODE_WIDTH, height: NODE_HEIGHT }}
       className={`group absolute left-0 top-0 touch-none select-none ${dragging ? "z-30" : "z-10"} ${
-        dragging ? "" : "transition-transform duration-200 ease-out"
+        dragging ? "" : "glide"
       }`}
     >
       <div
         className={`flex h-full flex-col rounded-xl bg-card p-4 ${ring} ${fresh ? "animate-hatch" : ""} ${
           dragging ? "scale-[1.03] cursor-grabbing shadow-lift" : "cursor-grab shadow-card hover:shadow-lift"
         } ${dropTarget ? "scale-105" : ""} ${killed ? "opacity-45 grayscale" : ""} transition-[box-shadow,transform,opacity] duration-200`}
+        style={fresh ? { animationDelay: `${hatchDelay}ms` } : undefined}
       >
         <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
           <span title={SLOT_LABELS[name.slot].explain} className="cursor-help">{dropTarget ? "Drop to mix" : SLOT_LABELS[name.slot].label}</span>
