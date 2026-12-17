@@ -100,3 +100,27 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Landing page. One warm paper tone sets off the sections about words and their histories
+   against the cool app greys; green stays reserved for signals (free, kept, live). */
+:root {
+  --paper: 38 24% 95%;
+}
+
+.bg-paper {
+  background-color: hsl(var(--paper));
+}
+
+@keyframes demo-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-demo-progress {
+  transform-origin: left;
+  animation: demo-progress linear both;
+}
