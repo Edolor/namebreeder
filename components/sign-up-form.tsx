@@ -42,54 +42,64 @@ export function SignUpForm({
   };
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <div>
-        <div className="mb-6">
-          <h1 className="name-type text-4xl">Sign up</h1>
-          <p className="mt-3 text-muted-foreground">Make an account to start breeding names.</p>
+    <div className={cn("flex flex-col", className)} {...props}>
+      <h1 className="name-type text-3xl sm:text-4xl">Create your account</h1>
+      <p className="mt-3 text-muted-foreground">Make an account to start breeding names.</p>
+      <form onSubmit={handleSignUp} className="mt-8 flex flex-col gap-5">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
-        <div>
-          <form onSubmit={handleSignUp}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="At least 6 characters"
-                  minLength={6}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
-              <Button type="submit" className="h-11 w-full text-base" disabled={isLoading}>
-                {isLoading ? "Making your account" : "Sign up"}
-              </Button>
-            </div>
-            <div className="mt-4 text-center text-sm">
-              Already have an account?{" "}
-              <Link href="/auth/login" className="underline underline-offset-4">
-                Log in
-              </Link>
-            </div>
-          </form>
+        <div className="grid gap-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 6 characters"
+            minLength={6}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
-      </div>
+        <Button type="submit" className="mt-1 h-11 w-full text-base" disabled={isLoading}>
+          {isLoading ? "Making your account" : "Sign up"}
+        </Button>
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive"
+            >
+              {error}
+            </p>
+          )}
+      </form>
+      <p className="mt-8 text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link
+          href="/auth/login"
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
+          Log in
+        </Link>
+      </p>
+      <Link
+        href="/#try"
+        className="mt-3 self-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+      >
+        Try it first, no account needed
+      </Link>
     </div>
   );
 }
