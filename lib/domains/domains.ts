@@ -1,0 +1,43 @@
+export type DomainState = "free" | "taken" | "unknown";
+export type DomainResult = { domain: string; state: DomainState };
+
+// Only registries that answer directly: a 404 from them reliably means "not registered".
+// Endings like .io and .co are left out because public lookups for them return 404 even for taken names.
+const REGISTRIES: Record<string, (domain: string) => string> = {
+  com: (domain) => `https://rdap.verisign.com/com/v1/domain/${domain}`,
+  net: (domain) => `https://rdap.verisign.com/net/v1/domain/${domain}`,
+  app: (domain) => `https://pubapi.registry.google/rdap/domain/${domain}`,
+  dev: (domain) => `https://pubapi.registry.google/rdap/domain/${domain}`,
+};
+
+const LOOKUP_TIMEOUT_MS = 5000;
+
+/** Clean, typeable domains for a name: the bare name on a few endings, then common prefixes and suffixes. */
+export function domainCandidates(name: string): string[] {
+  const slug = name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  if (!slug) return [];
+  return [`${slug}.com`, `${slug}.app`, `${slug}.dev`, `${slug}.net`, `get${slug}.com`, `try${slug}.com`, `use${slug}.com`, `${slug}co.com`, `${slug}hq.com`];
+}
+
+export function registryUrl(domain: string): string | null {
+  const ending = domain.split(".").pop() ?? "";
+  return REGISTRIES[ending]?.(domain) ?? null;
+}
+
+/** Asks the registry whether a domain is registered; anything but a clear answer is "unknown". */
+export async function checkDomain(domain: string, fetchFn: typeof fetch = fetch): Promise<DomainState> {
+  const url = registryUrl(domain);
+  if (!url) return "unknown";
+  try {
+    const response = await fetchFn(url, { signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS), headers: { Accept: "application/rdap+json" } });
+    if (response.status === 404) return "free";
+    if (response.ok) return "taken";
+    return "unknown";
+  } catch {
+    return "unknown";
+  }
+}

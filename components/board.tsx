@@ -9,7 +9,8 @@ import { Toolbar } from "./canvas/toolbar";
 import { useActivity } from "./canvas/use-activity";
 import { useSavedLayout } from "./canvas/use-saved-layout";
 import { useFeedback } from "./use-feedback";
-import { useNames } from "./use-names";
+import { send, useNames } from "./use-names";
+import type { DomainResult } from "@/lib/domains/domains";
 
 type Props = { projectId: string; initialNames: NameRow[]; initialRules: Rule[] };
 
@@ -21,6 +22,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [breeding, setBreeding] = useState<{ first: string | null } | null>(null);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
+  const [domains, setDomains] = useState<Record<string, { results: DomainResult[] | null; loading: boolean }>>({});
 
   const byId = new Map(names.map((name) => [name.id, name]));
   const selected = selectedId ? (byId.get(selectedId) ?? null) : null;
@@ -76,6 +78,16 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
     const reason = await crown(id);
     finish({ ok: !!reason, results: [reason ?? "Could not crown it. Try again."] });
     if (reason) setSelectedId(null);
+  }
+
+  async function checkDomains(id: string) {
+    setDomains((current) => ({ ...current, [id]: { results: null, loading: true } }));
+    const finish = activity.start(`Checking domains for ${nameOf(id)}`, ["Turning the name into clean domains", "Asking the .com, .net, .app and .dev registries"]);
+    const result = await send<{ results: DomainResult[] }>("/api/domains", "POST", { nameId: id });
+    const results = result.ok ? result.data.results : null;
+    setDomains((current) => ({ ...current, [id]: { results, loading: false } }));
+    const free = results?.filter((entry) => entry.state === "free").map((entry) => entry.domain) ?? [];
+    finish({ ok: result.ok, results: [result.ok ? (free.length ? `Looks free: ${free.join(", ")}` : "All checked domains are taken.") : result.message] });
   }
 
   function pick(id: string | null) {
@@ -163,6 +175,8 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
           }}
           onSkip={() => feedback.setQuestion(null)}
           onRemoveRule={feedback.removeRule}
+          domains={(selected && domains[selected.id]) || { results: null, loading: false }}
+          onCheckDomains={() => selected && checkDomains(selected.id)}
         />
       </div>
     </div>

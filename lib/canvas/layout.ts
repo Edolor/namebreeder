@@ -15,7 +15,8 @@ export type Point = { x: number; y: number };
  * Positions the person dragged by hand win.
  */
 export function layoutNames(names: LayoutInput[], moved: Record<string, Point> = {}): Record<string, Point> {
-  const ordered = [...names].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  // Names saved together share a timestamp, so the id breaks ties and the board looks the same on every load.
+  const ordered = [...names].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
   const ids = new Set(ordered.map((name) => name.id));
   const positions: Record<string, Point> = {};
   const placed: Point[] = [];

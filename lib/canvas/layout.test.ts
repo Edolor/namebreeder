@@ -62,6 +62,12 @@ describe("layoutNames", () => {
     expect(p.y1.y).toBeGreaterThan(p.x1.y);
   });
 
+  it("lays out names saved in the same instant the same way, whatever order they arrive in", () => {
+    const same = "2026-12-17T09:00:00";
+    const names = ["c", "a", "d", "b"].map((id) => node(id, null, same));
+    expect(layoutNames(names)).toEqual(layoutNames([...names].reverse()));
+  });
+
   it("treats a name whose parents are gone as a starting name", () => {
     const positions = layoutNames([node("orphan", ["missing1", "missing2"])]);
     expect(positions.orphan).toEqual({ x: 0, y: 0 });
