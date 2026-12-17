@@ -39,6 +39,7 @@ export function CanvasSurface(props: Props) {
   const { names, moved, selectedId, pendingPair, freshIds, wheelPans = true } = props;
   const { view, gliding, setView, frame, zoomAt, fitTo, toCanvas, isMoved, hold } = useViewport();
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const pan = useRef<{ client: Point; view: typeof view; moved: boolean } | null>(null);
 
   const positions = useMemo(() => {
@@ -167,7 +168,8 @@ export function CanvasSurface(props: Props) {
       id: key,
       parents: parentIds.map(positionOf),
       children: children.map((child) => positionOf(child.id)),
-      highlighted: [...parentIds, ...children.map((child) => child.id)].includes(selectedId ?? ""),
+      // A family's long parent lines show only while one of its cards is in focus, or just after it hatched.
+      highlighted: [...parentIds, ...children.map((child) => child.id)].some((id) => id === selectedId || id === hoveredId || freshIds.has(id)),
     };
   });
 
@@ -201,6 +203,7 @@ export function CanvasSurface(props: Props) {
             domain={props.domains?.[name.id]}
             showDomain={!!props.domains}
             onPointerDown={(event) => startNodeDrag(event, name.id)}
+            onHover={(over) => setHoveredId(over ? name.id : null)}
             onRate={(status) => props.onRate(name.id, status)}
             onBreedWith={() => props.onBreedWith(name.id)}
           />

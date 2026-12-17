@@ -26,6 +26,7 @@ type Props = {
   domain: BestDomain | undefined;
   showDomain: boolean;
   onPointerDown: (event: React.PointerEvent) => void;
+  onHover?: (over: boolean) => void;
   onRate: (status: NameRow["status"]) => void;
   onBreedWith: () => void;
 };
@@ -33,7 +34,7 @@ type Props = {
 const iconButton =
   "grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
 
-export function NameNode({ name, at, selected, dropTarget, dragging, fresh, hatchDelay = 0, domain, showDomain, onPointerDown, onRate, onBreedWith }: Props) {
+export function NameNode({ name, at, selected, dropTarget, dragging, fresh, hatchDelay = 0, domain, showDomain, onPointerDown, onHover, onRate, onBreedWith }: Props) {
   const kept = name.status === "starred" || name.status === "crowned";
   const killed = name.status === "killed";
   const ring = dropTarget ? "ring-4 ring-primary" : selected ? "ring-2 ring-primary" : kept ? "ring-2 ring-primary/40" : "";
@@ -42,6 +43,8 @@ export function NameNode({ name, at, selected, dropTarget, dragging, fresh, hatc
     <div
       data-node={name.id}
       onPointerDown={onPointerDown}
+      onPointerEnter={() => onHover?.(true)}
+      onPointerLeave={() => onHover?.(false)}
       style={{ transform: `translate(${at.x}px, ${at.y}px)`, width: NODE_WIDTH, height: NODE_HEIGHT }}
       className={`group absolute left-0 top-0 touch-none select-none ${dragging ? "z-30" : "z-10"} ${
         dragging ? "" : "glide"

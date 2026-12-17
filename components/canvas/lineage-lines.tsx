@@ -5,7 +5,11 @@ export type Family = { id: string; parents: Point[]; children: Point[]; highligh
 
 const JOIN_ABOVE_CHILDREN = 56;
 
-/** Each batch drawn as a family: both parents meet at one point, which fans out to the children. */
+/**
+ * Each batch drawn as a family: both parents meet at one point, which fans out to the children.
+ * The fan is always shown; the long lines up to the parents only for the family in focus, since
+ * the round label already names the parents and a board full of long lines is hard to read.
+ */
 export function LineageLines({ families, cards }: { families: Family[]; cards: Point[] }) {
   return (
     // Drawn behind the cards; parent lines step into the gaps between cards instead of crossing them.
@@ -19,7 +23,7 @@ export function LineageLines({ families, cards }: { families: Family[]; cards: P
         return (
           <g key={family.id} className="transition-[stroke] duration-200">
             {[
-              ...family.parents.map((parent) => parentPath(parent, join, cards.filter((card) => card !== parent))),
+              ...(family.highlighted ? family.parents.map((parent) => parentPath(parent, join, cards.filter((card) => card !== parent))) : []),
               ...family.children.map((child) => curve(join, { x: child.x + NODE_WIDTH / 2, y: child.y })),
             ].map((d, i) => (
               <path key={i} d={d} fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" pathLength={1} className="animate-draw glide-shape" />
