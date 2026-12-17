@@ -1,11 +1,13 @@
 "use client";
+import { CanvasMenu } from "./canvas/canvas-menu";
+import { menuItems, type MenuAction } from "@/lib/canvas/context-menu";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { NameRow, Rule } from "@/lib/types";
 import { ActivityPanel } from "./canvas/activity-panel";
 import { PanelDivider } from "./canvas/panel-divider";
 import { PANEL_DEFAULT } from "@/lib/canvas/panel";
-import { CanvasSurface } from "./canvas/canvas-surface";
+import { CanvasSurface, type CanvasControls } from "./canvas/canvas-surface";
 import { Inspector } from "./canvas/inspector";
 import { Toolbar } from "./canvas/toolbar";
 import { useActivity } from "./canvas/use-activity";
@@ -100,6 +102,23 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
     finish({ ok: result.ok, results: [result.ok ? (free.length ? `Looks free: ${free.join(", ")}` : "All checked domains are taken.") : result.message] });
   }
 
+  const [menu, setMenu] = useState<{ nameId: string | null; at: { x: number; y: number } } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const menuName = menu?.nameId ? names.find((name) => name.id === menu.nameId) : undefined;
+
+  function runMenuAction(action: MenuAction, id: string | null, controls: CanvasControls) {
+    if (action === "fit") return controls.fit();
+    if (action === "zoomIn") return controls.zoomIn();
+    if (action === "zoomOut") return controls.zoomOut();
+    if (action === "tidy") return layout.reset();
+    if (!id) return;
+    if (action === "open") return setSelectedId(id);
+    if (action === "mix") return setBreeding({ first: id });
+    if (action === "crown") return crownName(id);
+    const status: Record<"keep" | "unkeep" | "pass" | "restore", NameRow["status"]> = { keep: "starred", unkeep: "new", pass: "killed", restore: "new" };
+    rate(id, status[action]);
+  }
+
   function pick(id: string | null) {
     if (!breeding || !id) return setSelectedId(id);
     if (!breeding.first) return setBreeding({ first: id });
@@ -157,8 +176,21 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
           onBreed={breed}
           onRate={rate}
           onBreedWith={(id) => setBreeding({ first: id })}
+          onMenu={(nameId, at) => setMenu({ nameId, at })}
           overlay={(controls) => (
             <>
+              {menu && (
+                <CanvasMenu
+                  at={menu.at}
+                  title={menuName?.name}
+                  items={menuItems(menuName?.status ?? null, { canTidy: Object.keys(layout.moved).length > 0 })}
+                  onClose={closeMenu}
+                  onPick={(action) => {
+                    closeMenu();
+                    runMenuAction(action, menuName?.id ?? null, controls);
+                  }}
+                />
+              )}
               <ActivityPanel items={activity.items} />
               <Toolbar
                 controls={controls}

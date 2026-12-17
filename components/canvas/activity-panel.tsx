@@ -6,14 +6,15 @@ import { useState } from "react";
 import type { Activity } from "./use-activity";
 
 export function ActivityPanel({ items }: { items: Activity[] }) {
-  const [pinned, setPinned] = useState(false);
+  // Opens on its own while work runs, until the person opens or closes it; then their choice sticks.
+  const [chosen, setChosen] = useState<boolean | null>(null);
   if (items.length === 0) return null;
   const [latest, ...older] = items;
-  const open = pinned || !latest.settled;
+  const open = chosen ?? !latest.settled;
 
   return (
     <div data-own-scroll onPointerDown={(e) => e.stopPropagation()} className="absolute left-4 top-4 z-40 w-[320px] max-w-[calc(100%-2rem)] rounded-2xl bg-card/95 shadow-float backdrop-blur">
-      <button onClick={() => setPinned(!open)} aria-expanded={open} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-semibold">
+      <button onClick={() => setChosen(!open)} aria-expanded={open} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-semibold">
         {latest.state === "working" ? <Loader2 className="size-4 animate-spin text-primary" /> : <Mark className="size-4" />}
         <span className="flex-1 truncate text-left">{open ? latest.title : (latest.results[0] ?? latest.title)}</span>
         <ChevronDown className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />

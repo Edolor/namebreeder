@@ -31,6 +31,8 @@ type Props = {
   overlay: (controls: CanvasControls) => React.ReactNode;
   /** On a page that scrolls, the wheel must keep scrolling the page; the canvas then pans by dragging. */
   wheelPans?: boolean;
+  /** A right click, on a name or (with null) on empty canvas, at the pointer's place on screen. */
+  onMenu?: (nameId: string | null, at: Point) => void;
   /** Limits which cards a dragged card can be dropped on; the others dim while dragging. */
   canDrop?: (dragId: string, targetId: string) => boolean;
 };
@@ -114,6 +116,7 @@ export function CanvasSurface(props: Props) {
   // Once the person presses on the board, automatic framing stops so nothing slides under the cursor.
   function startNodeDrag(event: React.PointerEvent, id: string) {
     event.stopPropagation();
+    if (event.button !== 0) return;
     hold();
     frame.current?.setPointerCapture(event.pointerId);
     const point = toCanvas(event.clientX, event.clientY);
@@ -122,6 +125,7 @@ export function CanvasSurface(props: Props) {
   }
 
   function startPan(event: React.PointerEvent) {
+    if (event.button !== 0) return;
     hold();
     frame.current?.setPointerCapture(event.pointerId);
     pan.current = { client: { x: event.clientX, y: event.clientY }, view, moved: false };
@@ -185,6 +189,12 @@ export function CanvasSurface(props: Props) {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onContextMenu={(event) => {
+        if (!props.onMenu) return;
+        event.preventDefault();
+        const card = event.target instanceof Element ? event.target.closest("[data-node]") : null;
+        props.onMenu(card?.getAttribute("data-node") ?? null, { x: event.clientX, y: event.clientY });
+      }}
       className="canvas-dots relative h-full w-full cursor-default touch-none overflow-hidden"
       style={{ backgroundSize: `${22 * view.scale}px ${22 * view.scale}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
     >
