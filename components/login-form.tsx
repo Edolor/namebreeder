@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 
 export function LoginForm({
@@ -16,13 +17,15 @@ export function LoginForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  // Stays busy until the next page has loaded, so the button never snaps back mid-redirect.
+  const [stage, setStage] = useState<"idle" | "working" | "opening">("idle");
+  const isLoading = stage !== "idle";
   const router = useRouter();
 
   const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const supabase = createClient();
-    setIsLoading(true);
+    setStage("working");
     setError(null);
 
     try {
@@ -31,12 +34,12 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
+      setStage("opening");
       router.push("/projects");
       router.refresh();
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "Something went wrong. Try again.");
-    } finally {
-      setIsLoading(false);
+      setStage("idle");
     }
   };
 
@@ -78,8 +81,9 @@ export function LoginForm({
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
-        <Button type="submit" className="mt-1 h-11 w-full text-base" disabled={isLoading}>
-          {isLoading ? "Logging in" : "Log in"}
+        <Button type="submit" className="mt-1 h-11 w-full text-base [&[aria-busy=true]]:cursor-progress [&[aria-busy=true]]:opacity-100" disabled={isLoading} aria-busy={isLoading}>
+          {isLoading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {stage === "working" ? "Logging in" : stage === "opening" ? "Opening your projects" : "Log in"}
         </Button>
           {error && (
             <p
