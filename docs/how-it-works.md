@@ -14,9 +14,9 @@ The board is a custom canvas with no graph library: plain React, CSS transforms 
 
 ## Domains
 
-`lib/domains/domains.ts` turns a name into plain spellings (`name.com`, `name.app`, `name.dev`, `name.net`, then `getname.com`, `tryname.com`, `usename.com`, `nameco.com`, `namehq.com`) and asks the registry over RDAP whether each is registered. A 404 means not registered ("looks free"), a record means taken, anything else is "couldn't tell".
+`lib/domains/domains.ts` turns a name into plain spellings (`name.com`, `name.app`, `name.dev`, `name.io`, `name.net`, then `getname.com`, `tryname.com`, `usename.com`, `nameco.com`, `namehq.com`) and asks the registry over RDAP whether each is registered. A 404 means not registered ("looks free"), a record means taken, anything else is "couldn't tell".
 
-Only registries that answer reliably are used: Verisign for .com and .net, Google for .app and .dev. Public RDAP proxies returned false "free" answers for other endings, so those are left out rather than guessed.
+Only sources that answer reliably are used: Verisign for .com and .net, Google for .app and .dev. The .io registry has no RDAP service, so .io is checked in DNS instead: a registered .io name is listed in the zone, so "no such name" means not registered. Public RDAP proxies returned false "free" answers for other endings, so those are left out rather than guessed.
 
 Each card checks spellings in order and stops at the first free one, which keeps it to a few lookups per name. The card shows that domain and how many were checked; opening the name lists every spelling checked, marks the recommended one, and can check the rest. "Looks free" means not registered; a registrar may still charge a premium price.
 
