@@ -72,7 +72,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
       {openSayWhy === name.id ? (
         <SayWhy onSend={(text) => feedback.sayWhy(name.id, text, null)} />
       ) : (
-        <button className="self-start text-sm text-muted-foreground underline underline-offset-4" onClick={() => setOpenSayWhy(name.id)}>
+        <button className="self-start text-sm underline underline-offset-4 opacity-70" onClick={() => setOpenSayWhy(name.id)}>
           Say why
         </button>
       )}
@@ -101,7 +101,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
               {feedback.rules.length > 0 && (
                 <p className="mb-4 text-sm text-muted-foreground">Following: {feedback.rules.map((rule) => rule.label).join(", ")}</p>
               )}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid items-start gap-4 sm:grid-cols-2">
                 {hatching
                   ? Array.from({ length: HATCH_COUNT }, (_, i) => (
                       <div key={i} className="name-type animate-pulse rounded border border-dashed border-foreground p-5 text-[2rem] text-muted-foreground">
@@ -114,7 +114,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
           )}
           <section>
             <h2 className="name-type mb-4 text-3xl">{hatched.length ? "Earlier names" : "Your starting names"}</h2>
-            <div className="grid gap-4 sm:grid-cols-2">{rest.map(card)}</div>
+            <div className="grid items-start gap-4 sm:grid-cols-2">{rest.map(card)}</div>
           </section>
           {killed.length > 0 && (
             <details className="rounded border border-foreground bg-card p-5">
