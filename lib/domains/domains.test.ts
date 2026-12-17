@@ -7,6 +7,7 @@ describe("domainCandidates", () => {
       "curlup.com",
       "curlup.app",
       "curlup.dev",
+      "curlup.io",
       "curlup.net",
       "getcurlup.com",
       "trycurlup.com",
@@ -70,5 +71,32 @@ describe("bestDomain", () => {
   it("returns null when nothing checked looks free", async () => {
     const fetchFn = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
     expect((await bestDomain("Halt", fetchFn)).best).toBeNull();
+  });
+});
+
+describe(".io through DNS", () => {
+  const dns = (status: number) => async () => new Response(JSON.stringify({ Status: status }), { status: 200 });
+
+  it("asks DNS, since the .io registry offers no lookup service", async () => {
+    let asked = "";
+    await checkDomain("ember.io", async (url) => {
+      asked = url;
+      return new Response(JSON.stringify({ Status: 3 }));
+    });
+    expect(asked).toBe("https://dns.google/resolve?name=ember.io&type=NS");
+  });
+
+  it("reads 'no such name' as free and an existing name as taken", async () => {
+    expect(await checkDomain("ember.io", dns(3))).toBe("free");
+    expect(await checkDomain("ember.io", dns(0))).toBe("taken");
+  });
+
+  it("treats a DNS failure as unknown, never as free", async () => {
+    expect(await checkDomain("ember.io", dns(2))).toBe("unknown");
+    expect(await checkDomain("ember.io", async () => new Response("", { status: 500 }))).toBe("unknown");
+  });
+
+  it("offers the .io spelling after the main endings", () => {
+    expect(domainCandidates("Ember").slice(0, 5)).toEqual(["ember.com", "ember.app", "ember.dev", "ember.io", "ember.net"]);
   });
 });

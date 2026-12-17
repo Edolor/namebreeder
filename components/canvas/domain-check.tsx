@@ -42,7 +42,7 @@ export function DomainCheck({ results, recommended, partial, loading, onCheck }:
           ))}
         </ul>
       )}
-      {results && <p className="text-xs text-muted-foreground">Checked with the .com, .net, .app and .dev registries. &quot;Looks free&quot; means not registered; premium prices can still apply.</p>}
+      {results && <p className="text-xs text-muted-foreground">Checked with the .com, .net, .app, .dev and .io registries. &quot;Looks free&quot; means not registered; premium prices can still apply.</p>}
     </section>
   );
 }

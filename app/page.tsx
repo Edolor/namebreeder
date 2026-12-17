@@ -16,7 +16,7 @@ const STEPS = [
 ];
 
 const VALUES = [
-  { title: "A domain you can buy", body: "Every name shows the best free domain it found, checked live against the .com, .net, .app and .dev registries." },
+  { title: "A domain you can buy", body: "Every name shows the best free domain it found, checked live against the .com, .net, .app, .dev and .io registries." },
   { title: "A history you can trust", body: "Keep a name to read where its words come from, sourced from Wiktionary, not made up." },
 ];
 

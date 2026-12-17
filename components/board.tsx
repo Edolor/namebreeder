@@ -94,7 +94,7 @@ export function Board({ projectId, initialNames, initialRules }: Props) {
 
   async function checkDomains(id: string) {
     setDomains((current) => ({ ...current, [id]: { results: null, loading: true } }));
-    const finish = activity.start(`Checking domains for ${nameOf(id)}`, ["Turning the name into clean domains", "Asking the .com, .net, .app and .dev registries"]);
+    const finish = activity.start(`Checking domains for ${nameOf(id)}`, ["Turning the name into clean domains", "Asking the .com, .net, .app, .dev and .io registries"]);
     const result = await send<{ results: DomainResult[] }>("/api/domains", "POST", { nameId: id });
     const results = result.ok ? result.data.results : null;
     setDomains((current) => ({ ...current, [id]: { results, loading: false } }));
